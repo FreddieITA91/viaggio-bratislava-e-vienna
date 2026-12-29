@@ -21,7 +21,7 @@ pin:'<path d="M12 21.5s7-6.300 7-11.800a7 7 0 0 0-14 0c0 5.500 7 11.800 7 11.800
 back:'<path d="M15 5l-7 7 7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>'};
 const $=s=>document.querySelector(s),svg=k=>`<svg class="icn" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 const by=Object.fromEntries(POI.map(p=>[p.id,p])),tb=Object.fromEntries(TRIP.filter(t=>t.id).map(t=>[t.id,t]));
-const S={tab:"poi",day:"all",cats:new Set(Object.keys(CAT)),city:"BA",sel:null,trip:"arr"};
+const S={tab:"poi",day:"all",cat:"all",city:"BA",sel:null,trip:"arr"};
 const body=$("#body"),panel=$("#panel"),mob=matchMedia("(max-width:820px)"),calm=matchMedia("(prefers-reduced-motion:reduce)");
 let map=null,ready=false,R={};
 const mem={get(){try{return JSON.parse(localStorage.getItem("viaggio-todo")||"{}")}catch{return{}}},set(v){try{localStorage.setItem("viaggio-todo",JSON.stringify(v))}catch{}}};
@@ -34,36 +34,41 @@ const tele=u=>u.slice(4).replace(/^\+421(\d{3})(\d{3})(\d+)$/,"+421 $1 $2 $3").r
 const mlink=p=>p.x?"":`<a class="gm" href="${gmap(p)}" data-q="${gq(p)}" ${tgt} aria-label="${p.n} su Google Maps" title="Google Maps">${svg("pin")}</a>`;
 const row=p=>`<li><button class="row" data-p="${p.id}"><span class="ic" style="--c:${col(p)}">${svg(p.i)}</span><span><b>${p.n}</b><small>${p.e?p.e.split(";")[0]:p.b[1]}</small></span>${btag(p)}</button>${mlink(p)}</li>`;
 /* nome locale da cercare su Google Maps: quelli italiani spesso non danno risultati */
-const GQ={karl:"U Karlsplatz, Wien",sbu:"U Schönbrunn, Wien",lock:"Wien Hauptbahnhof, Wien",belv:"Oberes Belvedere, Wien",nasch:"Naschmarkt, Wien",home:"Suché mýto, Bratislava",hotel:"Courtyard by Marriott Vienna Prater/Messe, Trabrennstraße 4, Wien",bts:"Letisko M. R. Štefánika, Bratislava",trn:"Trnavské mýto, Bratislava",kap:"Kapucínska, Bratislava",mostsnp:"48.14035,17.10425",hbf:"Südtiroler Platz 3, 1040 Wien",u1hbf:"U Südtiroler Platz-Hauptbahnhof, Wien",pstern:"Praterstern, Wien",krieau:"U Krieau, Wien",michael:"Michalská brána, Bratislava",radnica:"Stará radnica, Bratislava",primate:"Primaciálny palác, Bratislava",cumil:"Čumil, Bratislava",castle:"Bratislavský hrad, Bratislava",martin:"Katedrála svätého Martina, Bratislava",blue:"Modrý kostolík, Bezručova 2, Bratislava",ufo:"UFO watch.taste.groove., Bratislava",sng:"Slovenská národná galéria, Bratislava",nedbalka:"Galéria Nedbalka, Bratislava",devin:"Hrad Devín, Bratislava",janko:"Sad Janka Kráľa, Bratislava",mk_hl:"Hlavné námestie, Bratislava",mk_hv:"Hviezdoslavovo námestie, Bratislava",prater:"Riesenradplatz, 1020 Wien",mk_sch:"Schloss Schönbrunn, Wien",mk_bel:"Schloss Belvedere, Wien",stephan:"Stephansdom, Wien",graben:"Graben, 1010 Wien",riesenrad:"Wiener Riesenrad, Wien",khm:"Kunsthistorisches Museum, Wien",schon:"Schloss Schönbrunn, Wien",eistraum:"Rathausplatz, 1010 Wien",tipos:"Zimný štadión Ondreja Nepelu, Bratislava",xtram:"48.14506,17.11190",pivovar:"Meštiansky pivovar Drevená, Bratislava",snd:"Slovenské národné divadlo, Pribinova 17, Bratislava",nye:"Stephansplatz, 1010 Wien",nye2:"Rathausplatz, 1010 Wien",nye3:"Riesenradplatz, 1020 Wien",concert:"Stephansplatz, 1010 Wien"};
+const GQ={slavin:"Vojenský cintorín Slavín, Bratislava",kapit:"Kapitulská, Bratislava",naci:"Schöne Náci, Bratislava",starymost:"Starý most, Bratislava",grass:"Prezidentská záhrada, Bratislava",radio:"Slovenský rozhlas, Mýtna 1, Bratislava",mirbach:"Mirbachov palác, Bratislava",palffy:"Pálffyho palác, Panská 19, Bratislava",multium:"Galéria Multium, Bratislava",snmpm:"SNM Prírodovedné múzeum, Bratislava",albertina:"Albertina, Albertinaplatz 1, 1010 Wien",sisi:"Sisi Museum, Wien",schatz:"Kaiserliche Schatzkammer, Wien",onb:"Prunksaal der Österreichischen Nationalbibliothek, Wien",nhm:"Naturhistorisches Museum, Wien",leopold:"Leopold Museum, Wien",mozart:"Mozarthaus Vienna, Wien",hdm:"Haus der Musik, Wien",kgruft:"Kapuzinergruft, Wien",karlsk:"Karlskirche, Wien",hundert:"Hundertwasserhaus, Wien",coco:"Coco Bar, Klobučnícka 4, Bratislava",vino:"Slovak National Collection of Wines, Radničná 1, Bratislava",pastel:"Pasteleria, Panská 13, Bratislava",leber:"Leberfinger, Bratislava",roland:"Roland restaurant, Hlavné námestie 5, Bratislava",palats:"Heindl's Schmarren & Palatschinkenkuchl, Grashofgasse 4, Wien",meierei:"Meierei, Hauptallee 3, Wien",bitz:"Bitzinger Würstelstand Albertina, Wien",lamee:"Lamée Rooftop, Wien",urban:"Urban House, Laurinská 14, Bratislava",karl:"U Karlsplatz, Wien",sbu:"U Schönbrunn, Wien",lock:"Wien Hauptbahnhof, Wien",belv:"Oberes Belvedere, Wien",nasch:"Naschmarkt, Wien",home:"Suché mýto, Bratislava",hotel:"Courtyard by Marriott Vienna Prater/Messe, Trabrennstraße 4, Wien",bts:"Letisko M. R. Štefánika, Bratislava",trn:"Trnavské mýto, Bratislava",kap:"Kapucínska, Bratislava",mostsnp:"48.14035,17.10425",hbf:"Südtiroler Platz 3, 1040 Wien",u1hbf:"U Südtiroler Platz-Hauptbahnhof, Wien",pstern:"Praterstern, Wien",krieau:"U Krieau, Wien",michael:"Michalská brána, Bratislava",radnica:"Stará radnica, Bratislava",primate:"Primaciálny palác, Bratislava",cumil:"Čumil, Bratislava",castle:"Bratislavský hrad, Bratislava",martin:"Katedrála svätého Martina, Bratislava",blue:"Modrý kostolík, Bezručova 2, Bratislava",ufo:"UFO watch.taste.groove., Bratislava",sng:"Slovenská národná galéria, Bratislava",nedbalka:"Galéria Nedbalka, Bratislava",devin:"Hrad Devín, Bratislava",janko:"Sad Janka Kráľa, Bratislava",mk_hl:"Hlavné námestie, Bratislava",mk_hv:"Hviezdoslavovo námestie, Bratislava",prater:"Riesenradplatz, 1020 Wien",mk_sch:"Schloss Schönbrunn, Wien",mk_bel:"Schloss Belvedere, Wien",stephan:"Stephansdom, Wien",graben:"Graben, 1010 Wien",riesenrad:"Wiener Riesenrad, Wien",khm:"Kunsthistorisches Museum, Wien",schon:"Schloss Schönbrunn, Wien",eistraum:"Rathausplatz, 1010 Wien",tipos:"Zimný štadión Ondreja Nepelu, Bratislava",xtram:"48.14506,17.11190",pivovar:"Meštiansky pivovar Drevená, Bratislava",snd:"Slovenské národné divadlo, Pribinova 17, Bratislava",nye:"Stephansplatz, 1010 Wien",nye2:"Rathausplatz, 1010 Wien",nye3:"Riesenradplatz, 1020 Wien",concert:"Stephansplatz, 1010 Wien"};
 const gq=p=>GQ[p.id]||p.n+", "+(/Bratislava|Wien/.test(p.a)?p.a:p.a+", "+(p.ci=="BA"?"Bratislava":"Wien"));
 const gmap=p=>`https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(gq(p))}`;
 const gtrip=t=>{const a=by[t.pt[0][0]],z=by[t.pt[t.pt.length-1][0]],c=p=>encodeURIComponent(p.p[1]+","+p.p[0]),w=t.seg.every(s=>s[1]=="walk"),v=t.seg.some(s=>s[1]=="car");return `https://www.google.com/maps/dir/?api=1&amp;origin=${c(a)}&amp;destination=${c(z)}&amp;travelmode=${w?"walking":v?"driving":"transit"}`};
 /* nuova scheda solo dove funziona di sicuro: i browser dentro le app ignorano target=_blank */
 const tgt=self===top&&matchMedia("(hover:hover) and (pointer:fine)").matches?'target="_blank" rel="noopener"':"";
 const gdir=p=>`https://www.google.com/maps/dir/?api=1&amp;destination=${p.p[1]}%2C${p.p[0]}`;
-const shown=()=>POI.filter(p=>S.cats.has(p.c)&&(S.day=="all"||p.d.includes(S.day)));
+const shown=()=>POI.filter(p=>S.tab=="list"?S.cat=="all"||p.c==S.cat:S.day=="all"||p.d.includes(S.day));
 function chips(){
- $("#days").innerHTML=`<button class="day" data-d="all" aria-pressed="${S.day=="all"}"><b>Tutti</b></button>`+GG.map(d=>`<button class="day" data-d="${d}" aria-pressed="${S.day==d}">${DAY[d].w}<b>${d}</b>${WX.slot("chip:"+d,"span","wk")}</button>`).join("");
+ $("#days").innerHTML=`<button class="day" data-d="all" aria-pressed="${S.day=="all"}"><b>Tutto</b></button>`+GG.map(d=>`<button class="day" data-d="${d}" aria-pressed="${S.day==d}">${DAY[d].w}<b>${d}</b>${WX.slot("chip:"+d,"span","wk")}</button>`).join("");
 }
+const CI={base:"bed",see:"castle",mkt:"mug",eat:"fork",ice:"skate",eve:"star"};
 function catBar(){
- return `<div class="chips" id="cats">`+Object.entries(CAT).map(([k,c])=>`<button class="cat" data-c="${k}" style="--c:${c.c}" aria-pressed="${S.cats.has(k)}"><i>${svg({base:"bed",see:"castle",mkt:"mug",eat:"fork",ice:"skate",eve:"star"}[k])}</i>${c.n}</button>`).join("")+`</div>`;
+ const n=k=>`<em>${k?POI.filter(p=>p.c==k).length:POI.length}</em>`;
+ $("#cats").innerHTML=`<button class="cat" data-c="all" aria-pressed="${S.cat=="all"}">Tutti ${n()}</button>`+ORD.map(k=>`<button class="cat" data-c="${k}" style="--c:${CAT[k].c}" aria-pressed="${S.cat==k}"><i>${svg(CI[k])}</i>${CAT[k].n} ${n(k)}</button>`).join("");
 }
+function listView(){
+ const c=[["BA","Bratislava"],["W","Vienna"]].map(([k,n])=>{const g=gruppi(k,S.cat),q=g.reduce((s,x)=>s+x[1].length,0);return q?`<h2 id="l-${k}">${n} <em>${q}</em></h2>`+g.map(([t,l])=>(g.length>1||SUB[S.cat]?`<h3>${t}</h3>`:"")+`<ul>${l.map(row).join("")}</ul>`).join(""):""}).join("");
+ return c+SRC;
+}
+const SRC=`<p class="src">Orari festivi controllati il 27 e il 29 dicembre 2026 su fonti ufficiali: <a href="https://www.visitbratislava.com/highlights/christmas-and-new-year-in-bratislava-whats-open-and-what-to-do/">Visit Bratislava</a>, <a href="https://imhd.sk/ba">imhd.sk</a>, <a href="https://international.slovaklines.sk/">Slovak Lines</a>, <a href="https://www.christkindlmarkt.at/">Christkindlmarkt Wien</a>, <a href="https://www.wintermarkt.at/en/">Wintermarkt</a>. Musei di Vienna: <a href="https://www.wien.info/resource/blob/379886/a24fc9e158542e287159d42d98ea90a8/museen-oeffnungszeiten-zu-den-feiertagen-en-1--data.pdf">orari di Capodanno dell'ente turistico</a>. Per i ristoranti di Vienna: <a href="https://bestinvienna.at/en/christmas-dinner-vienna/">bestinvienna.at</a>. I simboli €, €€ e €€€ sono una stima mia. Dove manca una conferma, la scheda lo dice. I posti liberi nei locali non si possono vedere da qui: vanno prenotati.</p>`;
 function dayView(){
  const D=DAY[S.day],used=new Set(D.s.map(s=>s[3]));
- const rest=shown().filter(p=>!used.has(p.id)&&p.c!="base"&&p.ci==D.ci);
+ const rest=ORD.filter(k=>k!="base").map(k=>[k,shown().filter(p=>p.c==k&&!used.has(p.id)&&p.ci==D.ci)]).filter(g=>g[1].length);
  return `<h2>${D.t}</h2><p class="lead">${D.x}</p>${WX.slot("card:"+S.day)}<ol class="tl">`+D.s.map(([h,t,n,k])=>{
   const trip=k[0]=="@",p=trip?null:by[k],c=trip?"#444c5c":col(p);
   return `<li><button class="row" ${trip?`data-t="${k.slice(1)}"`:`data-p="${k}"`}><time>${h}${p&&p.id!="bts"?WX.slot(`step:${p.ci},${S.day},${parseInt(h)}`,"span","wk"):""}</time><span class="ic" style="--c:${c}">${svg(trip?"bus":p.i)}</span><span><b>${t}</b>${n?`<small>${n}</small>`:""}${p&&p.b[0]=="si"?`<span class="tag si">Da prenotare</span>`:""}</span></button>${p?mlink(p):""}</li>`}).join("")+`</ol>`+
-  `<h2>Alternative per oggi</h2>${catBar()}`+(rest.length?`<ul>${rest.map(row).join("")}</ul>`:`<p class="lead">Nessun altro posto con questi filtri.</p>`);
+  (rest.length?`<h2>Alternative per oggi</h2>`+rest.map(([k,l])=>`<details class="alt" data-k="${k}"><summary><span class="ic" style="--c:${CAT[k].c}">${svg(CI[k])}</span>${CAT[k].n} <em>${l.length}</em></summary><ul>${l.map(row).join("")}</ul></details>`).join(""):"");
 }
 function allView(){
- const m=mem.get(),L=shown().filter(p=>p.ci==S.city);
- return `<h2>Meteo del viaggio</h2>${WX.slot("week")}<h2>Portatela con voi</h2><div data-s></div><details class="todo" open><summary>Da prenotare, in ordine di urgenza</summary><ul>${TODO.map(([k,t])=>`<li><input type="checkbox" id="td-${k}" ${m[k]?"checked":""} aria-label="Fatto: ${t}"><button data-p="${k}">${t}</button></li>`).join("")}</ul></details><h2>Tutti i posti</h2>${catBar()}`+
- Object.entries(CAT).map(([k,c])=>{const l=L.filter(p=>p.c==k);return l.length?`<h3>${c.n}</h3><ul>${l.map(row).join("")}</ul>`:""}).join("")+(L.length?"":`<p class="lead">Nessun punto con questi filtri.</p>`)+
- `<p class="src">Orari festivi controllati il 27 dicembre 2026 su fonti ufficiali: <a href="https://www.visitbratislava.com/highlights/christmas-and-new-year-in-bratislava-whats-open-and-what-to-do/">Visit Bratislava</a>, <a href="https://imhd.sk/ba">imhd.sk</a>, <a href="https://international.slovaklines.sk/">Slovak Lines</a>, <a href="https://www.christkindlmarkt.at/">Christkindlmarkt Wien</a>, <a href="https://www.wintermarkt.at/en/">Wintermarkt</a>. Per i ristoranti di Vienna: <a href="https://bestinvienna.at/en/christmas-dinner-vienna/">bestinvienna.at</a>. I simboli €, €€ e €€€ sono una stima mia. Dove manca una conferma, la scheda lo dice. I posti liberi nei locali non si possono vedere da qui: vanno prenotati.</p>`;
+ const m=mem.get();
+ return `<h2>Meteo del viaggio</h2>${WX.slot("week")}<h2>Portatela con voi</h2><div data-s></div><details class="todo" open><summary>Da prenotare, in ordine di urgenza</summary><ul>${TODO.map(([k,t])=>`<li><input type="checkbox" id="td-${k}" ${m[k]?"checked":""} aria-label="Fatto: ${t}"><button data-p="${k}">${t}</button></li>`).join("")}</ul></details><div class="acts"><button class="go" data-tab="list">Tutti i punti di interesse</button></div>`;
 }
 function poiView(p){
- return `<button class="back" data-back>${svg("back")}${S.day=="all"?"Tutti i punti":"Programma di "+dl(S.day)}</button>
+ return `<button class="back" data-back>${svg("back")}${S.tab=="list"?S.cat=="all"?"Tutti i punti":CAT[S.cat].n:S.day=="all"?"Panoramica del viaggio":"Programma di "+dl(S.day)}</button>
  <div class="dt"><span class="ic" style="--c:${col(p)}">${svg(p.i)}</span><div><h2>${p.n}</h2><small>${p.a}</small></div></div>
  <p>${p.t}</p>${p.k?`<p class="tip">${p.k}</p>`:""}${p.w?`<p class="wn">${p.w}</p>`:""}
  <dl>${p.h.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}${p.e?`<dt>Prezzo</dt><dd>${p.e}</dd>`:""}${p.b[1]!="Metro"&&p.b[1]!="Fermata"?`<dt>Prenotazione</dt><dd>${p.b[1]}</dd>`:""}</dl>
@@ -79,9 +84,11 @@ function tripView(){
  <p class="src">Orari da <a href="https://imhd.sk/ba/linka/61">imhd.sk</a> e <a href="https://international.slovaklines.sk/">Slovak Lines</a>, validi per le vostre date. I tempi in metro e i prezzi di Bolt e Uber sono stime.</p>`;
 }
 function render(keep){
- $("#t-poi").setAttribute("aria-selected",S.tab=="poi");$("#t-trip").setAttribute("aria-selected",S.tab=="trip");
+ for(const k of["poi","list","trip"])$("#t-"+k).setAttribute("aria-selected",S.tab==k);
+ $("#cats").hidden=S.tab!="list"||!!S.sel;
  $("#days").hidden=S.tab!="poi"||!!S.sel;
- if(S.tab=="poi"){chips();body.innerHTML=S.sel?poiView(by[S.sel]):S.day=="all"?allView():dayView()}else body.innerHTML=tripView();
+ if(S.tab=="poi")chips();if(S.tab=="list")catBar();
+ body.innerHTML=S.tab=="trip"?tripView():S.sel?poiView(by[S.sel]):S.tab=="list"?listView():S.day=="all"?allView():dayView();
  if(!keep)body.scrollTop=0;if(WX.sito)WX.sito();
  document.querySelectorAll("#city button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.city==S.city));
  paint();
@@ -103,19 +110,26 @@ document.addEventListener("click",e=>{
  else if(d.t){S.tab="trip";S.sel=null;S.trip=d.t==S.trip&&b.closest(".trip.on")?null:d.t;if(S.trip)S.city=tb[S.trip].ci=="W"?"W":"BA";render(true);if(S.trip){const el=$("#tr-"+S.trip);body.scrollTop=el.offsetTop-body.offsetTop-8;if(mob.matches&&hs=="hi")sheet("mid")}fit()}
  else if(d.d&&b.closest("#read"))$("#g-"+d.d).scrollIntoView();
  else if(d.d){S.day=d.d;S.sel=null;if(d.d!="all")S.city=DAY[d.d].ci;render();fit()}
- else if(d.c){const all=S.cats.size==Object.keys(CAT).length;if(all)S.cats=new Set([d.c]);else{S.cats.has(d.c)?S.cats.delete(d.c):S.cats.add(d.c);if(!S.cats.size)S.cats=new Set(Object.keys(CAT))}const x=$("#cats").scrollLeft;render(true);$("#cats").scrollLeft=x;}
- else if("back" in d){S.sel=null;render()}
- else if(d.city){S.city=d.city;if(S.tab=="poi"&&S.day!="all"&&DAY[S.day].ci!=d.city)S.day="all";if(S.tab=="trip")S.trip=d.city=="W"?"hbf":"arr";S.sel=null;render();if(S.trip&&S.tab=="trip")body.scrollTop=$("#tr-"+S.trip).offsetTop-body.offsetTop-8;fit()}
- else if(d.tab){S.tab=d.tab;S.sel=null;if(d.tab=="trip"&&(!S.trip||(tb[S.trip].ci=="W")!=(S.city=="W")))S.trip=S.city=="W"?"hbf":"arr";render();fit()}
+ else if(d.c){S.cat=d.c;if(!shown().some(p=>p.ci==S.city))S.city=S.city=="W"?"BA":"W";const x=$("#cats").scrollLeft;render();toCity();$("#cats").scrollLeft=x;b.isConnected||$(`#cats [data-c="${d.c}"]`).focus({preventScroll:true});fit()}
+ else if("back" in d)back();
+ else if(d.city){S.city=d.city;if(S.tab=="poi"&&S.day!="all"&&DAY[S.day].ci!=d.city)S.day="all";if(S.tab=="trip")S.trip=d.city=="W"?"hbf":"arr";S.sel=null;render();toCity();if(S.trip&&S.tab=="trip")body.scrollTop=$("#tr-"+S.trip).offsetTop-body.offsetTop-8;fit()}
+ else if(d.tab){S.tab=d.tab;S.sel=was=null;if(d.tab=="trip"&&(!S.trip||(tb[S.trip].ci=="W")!=(S.city=="W")))S.trip=S.city=="W"?"hbf":"arr";render();toCity();fit()}
  else if(d.z&&map)map[d.z=="+"?"zoomIn":"zoomOut"]();
 });
 document.addEventListener("change",e=>{if(e.target.id.startsWith("td-")){const m=mem.get();m[e.target.id.slice(3)]=e.target.checked;mem.set(m)}});
-document.addEventListener("keydown",e=>{if(e.key=="Escape"&&S.sel){S.sel=null;render()}});
-function pick(id){const p=by[id];if(S.tab!="poi"&&!p)return;S.tab="poi";S.sel=id;S.city=p.ci;if(mob.matches&&hs!="mid")sheet("mid");render();
+document.addEventListener("keydown",e=>{if(e.key=="Escape"&&S.sel)back()});
+/* elenco: si parte dalla città che la mappa sta mostrando */
+const toCity=()=>{const h=S.tab=="list"&&$("#l-"+S.city);if(h)body.scrollTop=h.previousElementSibling?h.offsetTop-body.offsetTop-8:0};
+/* tornando dalla scheda si ritrova l'elenco dov'era */
+let was=null;
+function back(){S.sel=null;render();if(!was)return;for(const k of was.k){const e=$(`.alt[data-k="${k}"]`);if(e)e.open=true}body.scrollTop=was.y;was=null}
+function pick(id){const p=by[id];if(!p)return;if(S.tab=="trip"){S.tab="list";S.cat="all";was=null}else if(!S.sel)was={y:body.scrollTop,k:[...document.querySelectorAll(".alt[open]")].map(e=>e.dataset.k)};S.sel=id;S.city=p.ci;if(mob.matches&&hs!="mid")sheet("mid");render();
  if(map&&!p.x)go(p.p,Math.max(map.getZoom(),id=="devin"?14.5:16))}
 /* ---------- mappa: Leaflet + strade disegnate su canvas, senza WebGL ne' worker ---------- */
 const mk={};let flags=[],lines=[],G=null,tiles=null,names=null;
 const HOMEV={BA:[[17.0985,48.1368],[17.1172,48.1492]],W:[[16.3545,48.1995],[16.4150,48.2195]]};
+/* fuori dal centro: non contano quando si inquadra una categoria */
+const FAR=["bts","devin","schon","mk_sch","sbu"];
 const ll=c=>[c[1],c[0]],anim=()=>!calm.matches;
 function bounds(c){let a=180,b=90,x=-180,y=-90;for(const[u,v]of c){a=Math.min(a,u);b=Math.min(b,v);x=Math.max(x,u);y=Math.max(y,v)}return[[a,b],[x,y]]}
 /* Leaflet ignora i cambi di vista mentre anima uno zoom: l'ultimo richiesto aspetta la fine */
@@ -125,6 +139,7 @@ function fit(still){
  if(!map||later(fit))return;let b;
  if(S.tab=="trip"&&S.trip)b=bounds(tb[S.trip].seg.flatMap(s=>R[s[0]].c));
  else if(S.tab=="poi"&&S.day!="all"){const D=DAY[S.day];b=bounds([...D.r.flatMap(r=>R[r].c),...D.s.filter(s=>s[3][0]!="@"&&!by[s[3]].x&&!["bts","devin",...(S.day=="2"?["hotel"]:[])].includes(s[3])).map(s=>by[s[3]].p)])}
+ else if(S.tab=="list"&&S.cat!="all"){const l=shown().filter(p=>p.ci==S.city&&!p.x&&!FAR.includes(p.id));b=l.length?bounds(l.map(p=>p.p)):HOMEV[S.city]}
  else b=HOMEV[S.city];
  const q=pad();map.fitBounds([ll(b[0]),ll(b[1])],{paddingTopLeft:[q.left,q.top],paddingBottomRight:[q.right,q.bottom],maxZoom:16.5,animate:still!==true&&anim()});
 }
@@ -134,7 +149,7 @@ function paint(){
  const trip=S.tab=="trip"?tb[S.trip]:null,D=S.tab=="poi"&&S.day!="all"?DAY[S.day]:null;
  const keyset=new Set(trip?trip.pt.map(p=>p[0]):D?D.s.map(s=>s[3]):[]);
  const vis=new Set(S.tab=="trip"?[...POI.filter(p=>p.c=="base").map(p=>p.id),...keyset]:shown().map(p=>p.id));
- if(S.sel)vis.add(S.sel);if(D)for(const k of keyset)if(by[k]&&S.cats.has(by[k].c))vis.add(k);
+ if(S.sel)vis.add(S.sel);if(D)for(const k of keyset)if(by[k])vis.add(k);
  names.list=[];
  for(const p of POI){const m=mk[p.id],e=m.getElement(),on=vis.has(p.id)&&!p.x;e.style.display=on?"":"none";e.classList.toggle("sel",S.sel==p.id);e.classList.toggle("key",keyset.has(p.id)||p.id=="home"||p.id=="hotel");m.setZIndexOffset(S.sel==p.id?90000:keyset.has(p.id)?50000:p.c=="base"?30000:20000);if(on&&!(trip&&keyset.has(p.id)))names.list.push(p)}
  lines.forEach(l=>l.remove());lines=[];flags.forEach(f=>f.remove());flags=[];
@@ -225,8 +240,8 @@ function boot(){
  $("#help-x").onclick=()=>{H.hidden=true};
  document.addEventListener("visibilitychange",()=>{if(document.hidden){clearTimeout(T);H.hidden=true}});addEventListener("pagehide",()=>{clearTimeout(T);H.hidden=true});}
 /* tornando da un link si ritrova la scheda che si stava leggendo */
-try{const o=JSON.parse(sessionStorage.getItem("viaggio-vista")||"null");if(o&&(o.day=="all"||DAY[o.day])&&(!o.sel||by[o.sel])&&(!o.trip||tb[o.trip])&&["BA","W"].includes(o.city)&&["poi","trip"].includes(o.tab))Object.assign(S,o)}catch{}
-addEventListener("pagehide",()=>{try{const{tab,day,city,sel,trip}=S;sessionStorage.setItem("viaggio-vista",JSON.stringify({tab,day,city,sel,trip}))}catch{}});
+try{const o=JSON.parse(sessionStorage.getItem("viaggio-vista")||"null");if(o&&(o.day=="all"||DAY[o.day])&&(!o.sel||by[o.sel])&&(!o.trip||tb[o.trip])&&["BA","W"].includes(o.city)&&["poi","list","trip"].includes(o.tab)&&(o.cat=="all"||CAT[o.cat]))Object.assign(S,o)}catch{}
+addEventListener("pagehide",()=>{try{const{tab,day,cat,city,sel,trip}=S;sessionStorage.setItem("viaggio-vista",JSON.stringify({tab,day,cat,city,sel,trip}))}catch{}});
 /* durante il viaggio si apre sul giorno di oggi */
 const oggi=(()=>{const t=new Date(),d=String(t.getDate()),m=t.getMonth(),y=t.getFullYear();return DAY[d]&&((y==2026&&m==11&&+d>28)||(y==2027&&m==0&&+d<5))?d:null})();
 try{if(oggi&&!sessionStorage.getItem("viaggio-vista")){S.day=oggi;S.city=DAY[oggi].ci}}catch{}

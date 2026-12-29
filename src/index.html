@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <title>Bratislava e Vienna</title>
-<meta name="claude:search" content="Mappa interattiva di viaggio per Bratislava e Vienna dal 29 dicembre 2026 al 4 gennaio 2027. Due schede: punti di interesse (cosa vedere, mercatini, ristoranti, pattinaggio, Capodanno) e spostamenti con itinerari disegnati, cambi e orari. Ogni giorno mostra il meteo ora per ora, che si aggiorna da solo quando la pagina può raggiungere il servizio. Si filtra per giorno e categoria e ogni punto ha orari, prezzi e link per prenotare. Una versione da leggere riunisce tutto in una pagina con mappe come immagini, anche senza connessione.">
+<meta name="claude:search" content="Mappa interattiva di viaggio per Bratislava e Vienna dal 29 dicembre 2026 al 4 gennaio 2027. Tre schede: programma giorno per giorno, punti di interesse (tutti insieme o per categoria: cosa vedere, mercatini, ristoranti, pattinaggio, Capodanno) e spostamenti con itinerari disegnati, cambi e orari. Ogni giorno mostra il meteo ora per ora, che si aggiorna da solo quando la pagina può raggiungere il servizio. Si filtra per giorno e categoria e ogni punto ha orari, prezzi e link per prenotare. Una versione da leggere riunisce tutto in una pagina con mappe come immagini, anche senza connessione.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Mappa, programma e meteo del viaggio, anche senza connessione.">
 <meta name="robots" content="noindex">
@@ -20,8 +20,8 @@ document.documentElement.classList.add("js");addEventListener("load",()=>setTime
 <div class="ctl zoom"><button data-z="+" aria-label="Ingrandisci"><svg class="icn" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button data-z="-" aria-label="Riduci"><svg class="icn" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div></main>
 <section id="panel" aria-label="Programma e spostamenti"><button id="grip" aria-label="Alza o abbassa il pannello"></button>
 <div class="head"><button id="read-on">Leggi tutto</button><h1>Bratislava e Vienna</h1><p>29 dicembre – 4 gennaio, in due</p>
-<div class="tabs" role="tablist"><button role="tab" id="t-poi" data-tab="poi" aria-selected="true" aria-controls="body">Punti di interesse</button><button role="tab" id="t-trip" data-tab="trip" aria-selected="false" aria-controls="body">Spostamenti</button></div></div>
-<div class="chips" id="days"></div>
+<div class="tabs" role="tablist"><button role="tab" id="t-poi" data-tab="poi" aria-selected="true" aria-controls="body">Programma</button><button role="tab" id="t-list" data-tab="list" aria-selected="false" aria-controls="body">Punti di interesse</button><button role="tab" id="t-trip" data-tab="trip" aria-selected="false" aria-controls="body">Spostamenti</button></div></div>
+<div class="chips" id="days"></div><div class="chips" id="cats" role="group" aria-label="Filtra per categoria" hidden></div>
 <div id="body" role="tabpanel"></div></section>
 </div>
 <article id="read">/*LEGGI*/</article>

@@ -1,0 +1,19 @@
+/* scheda «Punti di interesse»: tutti insieme, un filtro alla volta, mappa ed elenco concordi, ritorno alla stessa posizione */
+const {chromium}=require('playwright'),fs=require('fs');const D=new Function(fs.readFileSync(__dirname+'/../src/data.js','utf8')+';return{POI,CAT,ORD}')();
+(async()=>{const b=await chromium.launch();await Promise.all([360,1360].map(async w=>{let bad=0;const ko=(...a)=>{bad++;console.log(w,'KO',...a)};
+const c=await b.newContext({viewport:{width:w,height:w<800?740:850},isMobile:w<800,hasTouch:w<800,reducedMotion:'reduce',offline:true}),p=await c.newPage();p.setDefaultTimeout(5000);p.on('pageerror',e=>ko('ERR',e.message));
+await p.goto('file://'+require('./pagina'));await p.waitForFunction(()=>document.documentElement.dataset.map=='ok',null,{timeout:40000});
+const ids=()=>p.$$eval('#body [data-p]',e=>e.map(x=>x.dataset.p)),pins=()=>p.$$eval('.pin',e=>e.filter(x=>x.style.display!='none').map(x=>x.dataset.pin)),eq=(a,b)=>[...a].sort().join()==[...b].sort().join();
+await p.click('[data-tab=list]');
+for(const k of['all',...D.ORD]){await p.click(`#cats [data-c="${k}"]`);const want=D.POI.filter(x=>k=='all'||x.c==k),l=await ids(),m=await pins();
+ if(!eq(l,want.map(x=>x.id)))ko('elenco',k,l.length,want.length);if(!eq(m,want.filter(x=>!x.x).map(x=>x.id)))ko('mappa',k,m.length);
+ const t=await p.innerText(`#cats [data-c="${k}"] em`);if(+t!=want.length)ko('conteggio',k,t);if(await p.$$eval('#cats [aria-pressed=true]',e=>e.length)!=1)ko('filtri attivi',k);
+ const city=await p.getAttribute('#city [aria-pressed=true]','data-city');const out=await p.evaluate(ids=>{const P=document.querySelector('#panel').getBoundingClientRect(),mob=innerWidth<=820;return ids.filter(i=>{const r=document.querySelector(`.pin[data-pin="${i}"]`).getBoundingClientRect(),x=r.x+r.width/2,y=r.bottom;return x<(mob?0:P.right)||x>innerWidth||y<0||y>(mob?P.top:innerHeight)})},want.filter(x=>x.ci==city&&!x.x&&!['bts','devin','schon','mk_sch','sbu'].includes(x.id)).map(x=>x.id));if(k!='all'&&out.length)ko('fuori vista',k,city,out.join())}
+await p.click('#cats [data-c=eat]');for(const x of['W','BA']){await p.click(`#city [data-city=${x}]`);const y=await p.evaluate(x=>document.querySelector('#l-'+x).getBoundingClientRect().top-document.querySelector('#body').getBoundingClientRect().top,x);if(y<-2||y>60)ko('salto a',x,y)}
+await p.click('#cats [data-c=see]');{await p.click('#city [data-city=W]');await p.click('#cats [data-c=eat]');const y=await p.evaluate(()=>document.querySelector('#l-W').getBoundingClientRect().top-document.querySelector('#body').getBoundingClientRect().top);if(y<-2||y>60)ko('filtro da Vienna',y)}
+await p.click('#body [data-p=lamee]');if(await p.isVisible('#cats'))ko('filtri visibili nella scheda');const b0=await p.innerText('[data-back]');if(b0.trim()!='Mangiare')ko('ritorno',b0);
+await p.click('[data-back]');const v=await p.evaluate(()=>{const r=document.querySelector('#body [data-p=lamee]').getBoundingClientRect(),q=document.querySelector('#body').getBoundingClientRect();return r.top>=q.top-60&&r.bottom<=q.bottom+60});if(!v)ko('posizione persa');
+await p.reload();await p.waitForTimeout(500);if(await p.getAttribute('#cats [data-c=eat]','aria-pressed')!='true')ko('filtro perso al ritorno');
+const o=await p.evaluate(()=>[document.documentElement.scrollWidth>innerWidth,document.querySelector('#body').scrollWidth>document.querySelector('#body').clientWidth+1,...[...document.querySelectorAll('.tabs button')].map(e=>e.scrollWidth>e.clientWidth)]);if(o.some(Boolean))ko('larghezza',o);
+await p.click('[data-tab=poi]');await p.click('[data-d="30"]');await p.click('.alt[data-k=eat] summary');await p.click('#body .alt [data-p=roland]');await p.click('[data-back]');if(!await p.isVisible('#body .alt [data-p=roland]'))ko('alternative richiuse');
+console.log(w,'elenco',D.POI.length,'posti, errori',bad);await p.close()}));await b.close()})()

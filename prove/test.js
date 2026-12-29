@@ -6,9 +6,9 @@ await p.goto('file://'+require('./pagina'));await p.waitForFunction(()=>document
 const hs=()=>p.evaluate(()=>{const o=[];if(document.documentElement.scrollWidth>innerWidth)o.push('page');const B=document.querySelector('#body');if(B.scrollWidth>B.clientWidth+1)o.push('body');return o.join()});
 const inview=(ids)=>p.evaluate(ids=>{const P=document.querySelector('#panel').getBoundingClientRect(),mob=innerWidth<=820;return ids.filter(i=>{const e=document.querySelector(`.pin[data-pin="${i}"]`);if(!e||e.style.display=='none')return true;const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.bottom;return x<(mob?0:P.right)||x>innerWidth||y<0||y>(mob?P.top:innerHeight)})},ids);
 let n=0;
-if(part=='poi'){for(const d of process.argv[4].split(',')){await p.click(`[data-d="${d}"]`);await p.waitForTimeout(150);
- const h=await hs();if(h)console.log('SCROLL',d,h);
- const ids=await p.$$eval('#body [data-p]',e=>[...new Set(e.map(x=>x.dataset.p))]);const key=await p.$$eval('.tl [data-p]',e=>[...new Set(e.map(x=>x.dataset.p))]);
+if(part=='poi'){for(const d of process.argv[4].split(',')){await p.click(d in{BA:1,W:1}?'[data-tab=list]':`[data-d="${d}"]`);await p.waitForTimeout(150);
+ await p.evaluate(()=>document.querySelectorAll('.alt').forEach(e=>e.open=true));const h=await hs();if(h)console.log('SCROLL',d,h);
+ const ids=await p.$$eval('#body [data-p]',(e,d)=>{const w=document.querySelector('#l-W');return[...new Set(e.filter(x=>!w||(d=='W')==!!(w.compareDocumentPosition(x)&4)).map(x=>x.dataset.p))]},d);const key=await p.$$eval('.tl [data-p]',e=>[...new Set(e.map(x=>x.dataset.p))]);
  const o=(await inview(key)).filter(k=>!['bts','devin','nyedinner',d=='2'?'hotel':''].includes(k));if(o.length)console.log('FUORI VISTA',d,o.join());
  for(const i of ids){await p.click(`#body [data-p="${i}"]`);n++;await p.waitForTimeout(60);const h=await hs();if(h)console.log('SCROLL',i,h);const v=await inview([i]);if(v.length&&i!='nyedinner')console.log('PIN non visibile',i);await p.click('[data-back]')}}}
 else{await p.click('[data-tab=trip]');const T=await p.$$eval('.trip',e=>e.map(x=>x.id.slice(3)));for(const t of T){if(!await p.$(`#tr-${t}.on`))await p.click(`#tr-${t}>button`);await p.waitForTimeout(350);n++;const h=await hs();if(h)console.log('SCROLL',t,h);

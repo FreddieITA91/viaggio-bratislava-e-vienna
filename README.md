@@ -12,6 +12,8 @@ Il meteo si aggiorna quando c'è connessione. Le caselle «Da prenotare» restan
 
 Il sito usa GitHub Pages: **Settings → Pages → Deploy from a branch → `main`, `/ (root)` → Save**.
 
+Le schede sono tre: **Programma** giorno per giorno, **Punti di interesse** (110 posti, tutti insieme o filtrati per categoria) e **Spostamenti**.
+
 ## Cartelle
 
 - `src/`: i sorgenti. Programma, posti, orari, prezzi e tratte sono in `data.js`; il meteo in `meteo.js`; il salvataggio e la condivisione in `sito.js` e `sw.js`; la previsione iniziale in `meteo0.json`.
@@ -35,6 +37,7 @@ npm install
 npm run build
 ```
 
+- Un posto nuovo va aggiunto in `src/data.js` sia a `POI` sia, se è da vedere o da mangiare, a un gruppo di `SUB`.
 - `npm run meteo` scarica una nuova previsione iniziale; poi rifare `npm run build`.
 - `npm run foto` rifà le immagini delle mappe quando cambiano tappe o percorsi; poi rifare `npm run build`. Serve anche Pillow.
 - `npm run icone` rifà icone e anteprima del link.
