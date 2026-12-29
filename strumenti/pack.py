@@ -2,7 +2,7 @@ import json,gzip,base64,re
 import os
 P=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','')
 rd=lambda f:open(P+f,encoding='utf8').read()
-m=json.loads(rd('dati/map.json')); m['routes']=json.loads(rd('dati/routes.json'))
+m=json.loads(rd('dati/map.json')); m['routes']=json.loads(rd('dati/routes.json')); m['vie']=json.loads(rd('dati/vie_geo.json'))
 b=base64.b64encode(gzip.compress(json.dumps(m,separators=(',',':'),ensure_ascii=False).encode(),9,mtime=0)).decode()
 css=rd('node_modules/@fontsource-variable/hanken-grotesk/index.css'); font=''
 for sub in('latin-ext','latin'):
@@ -19,7 +19,7 @@ def im(m):
     return 'data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode() if os.path.exists(f) else ''
 leggi=re.sub(r'/\*IMG:([\w-]+)\*/',im,leggi)
 h=rd('src/index.html')
-for k,v in{'/*LEGGI*/':leggi,'/*FONT*/':font,'/*MLCSS*/':re.sub(r'url\([^)]*\)','none',rd('node_modules/leaflet/dist/leaflet.css')),'/*CSS*/':rd('src/app.css'),'/*MAP*/':b,'/*ML*/':ml,'/*METEO*/':(rd('src/meteo0.json') if os.path.exists(P+'src/meteo0.json') else ''),'/*DATA*/':rd('src/data.js'),'/*WX*/':rd('src/meteo.js'),'/*APP*/':rd('src/app.js').replace('/*SITO*/',rd('src/sito.js'))}.items(): 
+for k,v in{'/*LEGGI*/':leggi,'/*FONT*/':font,'/*MLCSS*/':re.sub(r'url\([^)]*\)','none',rd('node_modules/leaflet/dist/leaflet.css')),'/*CSS*/':rd('src/app.css'),'/*MAP*/':b,'/*ML*/':ml,'/*METEO*/':(rd('src/meteo0.json') if os.path.exists(P+'src/meteo0.json') else ''),'/*DATA*/':rd('src/data.js'),'/*VIEJS*/':rd('src/vie.js').replace('/*VIE*/',rd('dati/vie.json')),'/*WX*/':rd('src/meteo.js'),'/*APP*/':rd('src/app.js').replace('/*SITO*/',rd('src/sito.js'))}.items(): 
     a,c=h.split(k,1) if h.count(k)==1 else (_ for _ in ()).throw(Exception(k)); h=a+v+c
 open(OUT,'w',encoding='utf8').write(h)
 if len(sys.argv)<2: # versione del sito: impronta della pagina e degli altri file salvati

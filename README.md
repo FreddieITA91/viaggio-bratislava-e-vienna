@@ -12,7 +12,7 @@ Il meteo si aggiorna quando c'è connessione. Le caselle «Da prenotare» restan
 
 Il sito usa GitHub Pages: **Settings → Pages → Deploy from a branch → `main`, `/ (root)` → Save**.
 
-Le schede sono tre: **Programma** giorno per giorno, **Punti di interesse** (110 posti, tutti insieme o filtrati per categoria) e **Spostamenti**.
+Le schede sono tre: **Programma** giorno per giorno, **Punti di interesse** (110 posti, tutti insieme o filtrati per categoria) e **Spostamenti**. Ogni posto mostra il percorso da casa (Bratislava) o dall'hotel (Vienna), con linee, cambi e minuti. Il tema segue il telefono e si cambia con il pulsante sole/luna.
 
 ## Cartelle
 
@@ -37,7 +37,7 @@ npm install
 npm run build
 ```
 
-- Un posto nuovo va aggiunto in `src/data.js` sia a `POI` sia, se è da vedere o da mangiare, a un gruppo di `SUB`.
+- Un posto nuovo va aggiunto in `src/data.js` sia a `POI` sia, se è da vedere o da mangiare, a un gruppo di `SUB`. Poi va ricalcolato il percorso con `mappa/vie.py` (`BA`, `W`, `unisci`), che scrive `dati/vie.json` e `dati/vie_geo.json`; senza, la scheda funziona ma non mostra come arrivare.
 - `npm run meteo` scarica una nuova previsione iniziale; poi rifare `npm run build`.
 - `npm run foto` rifà le immagini delle mappe quando cambiano tappe o percorsi; poi rifare `npm run build`. Serve anche Pillow.
 - `npm run icone` rifà icone e anteprima del link.

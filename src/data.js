@@ -159,7 +159,7 @@ const ORD=["see","eat","mkt","ice","eve","base"];
 const gruppi=(ci,cat)=>ORD.filter(k=>cat=="all"||k==cat).flatMap(k=>{const l=POI.filter(p=>p.ci==ci&&p.c==k);if(!SUB[k])return[[CAT[k].n,l]];
  return SUB[k].map(([n,ids])=>[cat=="all"?CAT[k].n+": "+n.charAt(0).toLowerCase()+n.slice(1):n,ids.map(i=>l.find(p=>p.id==i)).filter(Boolean)])}).filter(g=>g[1].length);
 /* tratte: [rotta, tipo, etichetta] */
-const MODE={walk:["A piedi","#444c5c"],t61:["Filobus 61","#0b6e99"],t9:["Tram 9","#b3261e"],u1:["Metro U1","#d8000f"],u2:["Metro U2","#8d4a9e"],coach:["Pullman Slovak Lines","#1f4e79"],car:["Bolt o Uber","#2f6b3a"],u4:["Metro U4","#00873c"],b29:["Bus 29","#0b6e99"]};
+const MODE={walk:["A piedi","#444c5c"],t61:["Filobus 61","#0b6e99"],t9:["Tram 9","#b3261e"],u1:["Metro U1","#d8000f"],u2:["Metro U2","#8d4a9e"],coach:["Pullman Slovak Lines","#1f4e79"],car:["Bolt o Uber","#2f6b3a"],u3:["Metro U3","#b8530b"],u4:["Metro U4","#00793a"],b29:["Bus 29","#0b6e99"]};
 const TRIP=[
 {g:"Mar 29 dic · arrivo a Bratislava"},
 {id:"arr",ci:"BA",n:"Aeroporto → Suché mýto, con i mezzi",q:"circa 40 min · 3,20 € in due",seg:[["t61_in","t61"],["tram9_in","t9"],["w_kap_home","walk"]],pt:[["bts","Partenza"],["trn","Cambio","left"],["kap","Scendete"],["home","Arrivo","b"]],

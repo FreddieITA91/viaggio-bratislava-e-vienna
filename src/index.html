@@ -13,15 +13,16 @@ if(self===top&&/^https?:$/.test(location.protocol))for(const[r,h]of[["manifest",
 /*MLCSS*/
 /*CSS*/</style>
 <script>/* senza JavaScript, o se la mappa non parte, resta visibile la versione da leggere */
-document.documentElement.classList.add("js");addEventListener("load",()=>setTimeout(()=>{if(!document.documentElement.dataset.app)document.documentElement.classList.remove("js")},1500));</script></head><body>
+document.documentElement.classList.add("js");try{const t=localStorage.getItem("viaggio-tema");if(t=="light"||t=="dark")document.documentElement.dataset.theme=t}catch{}addEventListener("load",()=>setTimeout(()=>{if(!document.documentElement.dataset.app)document.documentElement.classList.remove("js")},1500));</script></head><body>
 <div id="app">
 <main id="map"><div id="mapc"></div><p id="load">Carico la mappa…</p>
 <div class="ctl city" id="city"><button data-city="BA" aria-pressed="true">Bratislava<span data-w="city:BA"></span></button><button data-city="W" aria-pressed="false">Vienna<span data-w="city:W"></span></button></div>
-<div class="ctl zoom"><button data-z="+" aria-label="Ingrandisci"><svg class="icn" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button data-z="-" aria-label="Riduci"><svg class="icn" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div></main>
+<div class="ctl zoom"><button data-z="+" aria-label="Ingrandisci"><svg class="icn" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button data-z="-" aria-label="Riduci"><svg class="icn" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
+<div class="ctl alt2"><button data-tema></button><button id="read-on" data-read aria-label="Leggi tutto in una pagina" title="Leggi tutto in una pagina"><svg class="icn" viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 3 4.500v14c4 0 7 .5 9 2 2-1.500 5-2 9-2v-14c-4 0-7 .5-9 2zM12 6.500v14"/></svg></button></div></main>
 <section id="panel" aria-label="Programma e spostamenti"><button id="grip" aria-label="Alza o abbassa il pannello"></button>
-<div class="head"><button id="read-on">Leggi tutto</button><h1>Bratislava e Vienna</h1><p>29 dicembre – 4 gennaio, in due</p>
+<div class="head"><button class="rdb" data-read>Leggi tutto</button><h1>Bratislava e Vienna</h1><p>29 dicembre – 4 gennaio, in due</p>
 <div class="tabs" role="tablist"><button role="tab" id="t-poi" data-tab="poi" aria-selected="true" aria-controls="body">Programma</button><button role="tab" id="t-list" data-tab="list" aria-selected="false" aria-controls="body">Punti di interesse</button><button role="tab" id="t-trip" data-tab="trip" aria-selected="false" aria-controls="body">Spostamenti</button></div></div>
-<div class="chips" id="days"></div><div class="chips" id="cats" role="group" aria-label="Filtra per categoria" hidden></div>
+<div class="chips" id="days"></div><div class="chips" id="cats" role="group" aria-label="Filtra per categoria" hidden><label class="find"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg><input id="cerca" type="search" placeholder="Cerca" aria-label="Cerca un posto" autocomplete="off" enterkeyhint="search"></label><span id="catb"></span></div>
 <div id="body" role="tabpanel"></div></section>
 </div>
 <article id="read">/*LEGGI*/</article>
@@ -31,6 +32,7 @@ document.documentElement.classList.add("js");addEventListener("load",()=>setTime
 <script type="application/json" id="wx0">/*METEO*/</script>
 <script>/*ML*/</script>
 <script>/*DATA*/
+/*VIEJS*/
 /*WX*/
 /*APP*/</script>
 </body></html>
