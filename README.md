@@ -40,7 +40,7 @@ npm run build
 - `npm run icone` rifà icone e anteprima del link.
 - `npm test` esegue le prove. Playwright con Chromium va installato a parte. I risultati vanno in `out/`.
 
-Alcune prove (`vivo.js`, `gm.js`) usano la rete e si lanciano a mano.
+Alcune prove (`vivo.js`, `gm.js`, `online.js`) usano la rete e si lanciano a mano.
 
 ### Rifare la mappa
 
