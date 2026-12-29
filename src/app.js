@@ -58,7 +58,7 @@ function dayView(){
 }
 function allView(){
  const m=mem.get(),L=shown().filter(p=>p.ci==S.city);
- return `<h2>Meteo del viaggio</h2>${WX.slot("week")}<details class="todo" open><summary>Da prenotare, in ordine di urgenza</summary><ul>${TODO.map(([k,t])=>`<li><input type="checkbox" id="td-${k}" ${m[k]?"checked":""} aria-label="Fatto: ${t}"><button data-p="${k}">${t}</button></li>`).join("")}</ul></details><h2>Tutti i posti</h2>${catBar()}`+
+ return `<h2>Meteo del viaggio</h2>${WX.slot("week")}<h2>Portatela con voi</h2><div data-s></div><details class="todo" open><summary>Da prenotare, in ordine di urgenza</summary><ul>${TODO.map(([k,t])=>`<li><input type="checkbox" id="td-${k}" ${m[k]?"checked":""} aria-label="Fatto: ${t}"><button data-p="${k}">${t}</button></li>`).join("")}</ul></details><h2>Tutti i posti</h2>${catBar()}`+
  Object.entries(CAT).map(([k,c])=>{const l=L.filter(p=>p.c==k);return l.length?`<h3>${c.n}</h3><ul>${l.map(row).join("")}</ul>`:""}).join("")+(L.length?"":`<p class="lead">Nessun punto con questi filtri.</p>`)+
  `<p class="src">Orari festivi controllati il 27 dicembre 2026 su fonti ufficiali: <a href="https://www.visitbratislava.com/highlights/christmas-and-new-year-in-bratislava-whats-open-and-what-to-do/">Visit Bratislava</a>, <a href="https://imhd.sk/ba">imhd.sk</a>, <a href="https://international.slovaklines.sk/">Slovak Lines</a>, <a href="https://www.christkindlmarkt.at/">Christkindlmarkt Wien</a>, <a href="https://www.wintermarkt.at/en/">Wintermarkt</a>. Per i ristoranti di Vienna: <a href="https://bestinvienna.at/en/christmas-dinner-vienna/">bestinvienna.at</a>. I simboli €, €€ e €€€ sono una stima mia. Dove manca una conferma, la scheda lo dice. I posti liberi nei locali non si possono vedere da qui: vanno prenotati.</p>`;
 }
@@ -82,7 +82,7 @@ function render(keep){
  $("#t-poi").setAttribute("aria-selected",S.tab=="poi");$("#t-trip").setAttribute("aria-selected",S.tab=="trip");
  $("#days").hidden=S.tab!="poi"||!!S.sel;
  if(S.tab=="poi"){chips();body.innerHTML=S.sel?poiView(by[S.sel]):S.day=="all"?allView():dayView()}else body.innerHTML=tripView();
- if(!keep)body.scrollTop=0;
+ if(!keep)body.scrollTop=0;if(WX.sito)WX.sito();
  document.querySelectorAll("#city button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.city==S.city));
  paint();
 }
@@ -218,7 +218,7 @@ function boot(){
 /* l'anteprima di WhatsApp blocca i link: se dopo il tocco siamo ancora qui, si offre la copia */
 {const H=$("#help"),I=$("#help-u"),M=$("#help-m");let T=0,q="";
  const copy=async(t,ok)=>{let done=false;try{await navigator.clipboard.writeText(t);done=true}catch{I.value=t;I.focus();I.select();I.setSelectionRange(0,t.length);try{done=document.execCommand("copy")}catch{}}M.textContent=done?ok:"Copia bloccata: tenete premuto sul testo qui sotto e copiatelo.";I.value=t};
- document.addEventListener("click",e=>{const a=e.target.closest("a[href]");if(!a||a.target||a.closest("#help"))return;clearTimeout(T);
+ document.addEventListener("click",e=>{const a=e.target.closest("a[href]");if(!a||a.target||a.closest("#help")||a.hasAttribute("download")||a.getAttribute("href")[0]=="#")return;clearTimeout(T);
   T=setTimeout(()=>{if(document.hidden)return;const tel=a.protocol=="tel:";q=a.dataset.q||"";I.value=I.dataset.u=tel?a.href.slice(4):a.href;$("#help-q").hidden=!q;$("#help-l").textContent=tel?"Copia numero":"Copia link";M.textContent=tel?"Se la chiamata non parte, copiate il numero.":q?"Copiate il nome e incollatelo nell'app Google Maps, oppure aprite il link in Chrome o Safari.":"Copiate il link e apritelo in Chrome o Safari.";H.hidden=false},1200)});
  $("#help-q").onclick=()=>copy(q,"Nome copiato. Incollatelo nella ricerca di Google Maps.");
  $("#help-l").onclick=()=>copy(I.dataset.u,"Copiato.");
@@ -247,5 +247,6 @@ const wxOld=()=>{if(!document.hidden&&(!WX.data||WX.fail||Date.now()-WX.data.t>8
 document.addEventListener("click",e=>{if(e.target.closest("[data-wx]"))wxLoad()});
 document.addEventListener("visibilitychange",wxOld);addEventListener("online",wxOld);setInterval(wxOld,9e5);
 render();wxFill();root.dataset.app="ok";wxLoad();
+/*SITO*/
 setTimeout(()=>{try{boot()}catch(e){console.error(e);const l=$("#load");l.hidden=false;l.classList.add("err");l.textContent="La mappa non si carica in questo visualizzatore. Le schede funzionano lo stesso; con «Leggi tutto» trovate anche le mappe come immagini."}},30)
 }

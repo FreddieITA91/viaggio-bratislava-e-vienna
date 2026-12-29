@@ -4,6 +4,7 @@
   "description": "Mappa di viaggio in un solo file HTML, leggibile senza connessione",
   "scripts": {
     "build": "python3 strumenti/pack.py",
+    "icone": "node strumenti/icone.js",
     "meteo": "node strumenti/snap.js",
     "foto": "node strumenti/foto.js && python3 strumenti/foto.py",
     "test": "sh prove/tutte.sh"

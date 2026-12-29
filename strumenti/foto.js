@@ -1,6 +1,6 @@
 /* mappe come immagini per la versione da leggere */
 const {chromium}=require('playwright'),fs=require('fs'),{execFileSync}=require('child_process');(async()=>{const OUT=require('path').join(__dirname,'..','out');fs.mkdirSync(OUT,{recursive:true});
-const N=JSON.parse(execFileSync('node',[__dirname+'/leggi.js','num']));let h=fs.readFileSync(__dirname+'/../viaggio-bratislava-vienna.html','utf8');
+const N=JSON.parse(execFileSync('node',[__dirname+'/leggi.js','num']));let h=fs.readFileSync(__dirname+'/../index.html','utf8');
 const r=(a,b)=>{if(h.split(a).length!=2)throw Error('replace '+a);h=h.replace(a,()=>b)};
 r(':shown().map(p=>p.id));',':[]);');r('names.list.push(p)','void 0');h=h.replace(/const pad=\(\)=>.*\n/,()=>'const pad=()=>({top:58,left:44,right:44,bottom:40});\n');
 r('function go(p,z){','window.__b=(ids,rs)=>{const b=bounds([...rs.flatMap(r=>R[r].c),...ids.map(i=>by[i].p)]),q=pad();map.fitBounds([ll(b[0]),ll(b[1])],{paddingTopLeft:[q.left,q.top],paddingBottomRight:[q.right,q.bottom],maxZoom:16,animate:false})};\nfunction go(p,z){');

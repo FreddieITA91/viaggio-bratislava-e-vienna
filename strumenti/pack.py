@@ -13,12 +13,18 @@ ml=(rd('node_modules/leaflet/dist/leaflet.js')+'\n'+rd('node_modules/fflate/umd/
 import subprocess
 leggi=subprocess.run(['node',P+'strumenti/leggi.js'],capture_output=True,text=True,check=True).stdout
 import os,sys
-OUT=sys.argv[1] if len(sys.argv)>1 else P+'viaggio-bratislava-vienna.html'
+OUT=sys.argv[1] if len(sys.argv)>1 else P+'index.html'
 def im(m):
     f=P+'foto/'+m[1]+'.webp'
     return 'data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode() if os.path.exists(f) else ''
 leggi=re.sub(r'/\*IMG:([\w-]+)\*/',im,leggi)
 h=rd('src/index.html')
-for k,v in{'/*LEGGI*/':leggi,'/*FONT*/':font,'/*MLCSS*/':re.sub(r'url\([^)]*\)','none',rd('node_modules/leaflet/dist/leaflet.css')),'/*CSS*/':rd('src/app.css'),'/*MAP*/':b,'/*ML*/':ml,'/*METEO*/':(rd('src/meteo0.json') if os.path.exists(P+'src/meteo0.json') else ''),'/*DATA*/':rd('src/data.js'),'/*WX*/':rd('src/meteo.js'),'/*APP*/':rd('src/app.js')}.items(): 
+for k,v in{'/*LEGGI*/':leggi,'/*FONT*/':font,'/*MLCSS*/':re.sub(r'url\([^)]*\)','none',rd('node_modules/leaflet/dist/leaflet.css')),'/*CSS*/':rd('src/app.css'),'/*MAP*/':b,'/*ML*/':ml,'/*METEO*/':(rd('src/meteo0.json') if os.path.exists(P+'src/meteo0.json') else ''),'/*DATA*/':rd('src/data.js'),'/*WX*/':rd('src/meteo.js'),'/*APP*/':rd('src/app.js').replace('/*SITO*/',rd('src/sito.js'))}.items(): 
     a,c=h.split(k,1) if h.count(k)==1 else (_ for _ in ()).throw(Exception(k)); h=a+v+c
-open(OUT,'w',encoding='utf8').write(h); print(len(h)//1024,'KB')
+open(OUT,'w',encoding='utf8').write(h)
+if len(sys.argv)<2: # versione del sito: impronta della pagina e degli altri file salvati
+    import hashlib
+    H=hashlib.sha256(h.encode())
+    for f in('src/sw.js','manifest.webmanifest','icone/180.png','icone/192.png','icone/512.png'): H.update(open(P+f,'rb').read())
+    open(P+'sw.js','w',encoding='utf8').write(rd('src/sw.js').replace('/*VER*/',H.hexdigest()[:12]))
+print(len(h)//1024,'KB')

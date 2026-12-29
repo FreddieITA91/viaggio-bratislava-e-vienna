@@ -2,12 +2,22 @@
 
 Bratislava e Vienna, 29 dicembre 2026 – 4 gennaio 2027: tutto il viaggio in un solo file HTML con mappa interattiva, spostamenti, meteo e una versione da leggere senza connessione.
 
-**La pagina è [`viaggio-bratislava-vienna.html`](viaggio-bratislava-vienna.html).** Scaricatela e apritela in Chrome o Safari.
+**Sito: https://freddieita91.github.io/viaggio-bratislava-e-vienna/**
+
+- **Con il link:** dopo la prima apertura la pagina resta salvata sul dispositivo e si apre anche senza connessione. Quando esce una versione nuova compare «Aggiorna».
+- **Come app:** su Android «Installa»; su iPhone, da Safari, Condividi e poi «Aggiungi alla schermata Home».
+- **Come file:** [`index.html`](index.html) contiene tutto e si può anche scaricare e aprire da solo.
+
+Il meteo si aggiorna quando c'è connessione. Le caselle «Da prenotare» restano sul dispositivo di chi le spunta.
+
+Il sito usa GitHub Pages: **Settings → Pages → Deploy from a branch → `main`, `/ (root)` → Save**.
 
 ## Cartelle
 
-- `src/`: i sorgenti. Programma, posti, orari, prezzi e tratte sono in `data.js`; il meteo in `meteo.js`; la previsione iniziale in `meteo0.json`.
+- `src/`: i sorgenti. Programma, posti, orari, prezzi e tratte sono in `data.js`; il meteo in `meteo.js`; il salvataggio e la condivisione in `sito.js` e `sw.js`; la previsione iniziale in `meteo0.json`.
 - `dati/`: mappa e percorsi già pronti.
+- `index.html`, `sw.js`: la pagina e il suo salvataggio sul dispositivo, generati da `npm run build`. Non vanno modificati a mano.
+- `manifest.webmanifest`, `icone/`: installazione come app e anteprima del link.
 - `foto/`: mappe dei giorni come immagini, per la versione da leggere.
 - `strumenti/`: script che costruiscono la pagina.
 - `mappa/`: script usati per ricavare `dati/`. Servono solo per rifare la mappa.
@@ -27,6 +37,7 @@ npm run build
 
 - `npm run meteo` scarica una nuova previsione iniziale; poi rifare `npm run build`.
 - `npm run foto` rifà le immagini delle mappe quando cambiano tappe o percorsi; poi rifare `npm run build`. Serve anche Pillow.
+- `npm run icone` rifà icone e anteprima del link.
 - `npm test` esegue le prove. Playwright con Chromium va installato a parte. I risultati vanno in `out/`.
 
 Alcune prove (`vivo.js`, `gm.js`) usano la rete e si lanciano a mano.

@@ -3,6 +3,12 @@
 <title>Bratislava e Vienna</title>
 <meta name="claude:search" content="Mappa interattiva di viaggio per Bratislava e Vienna dal 29 dicembre 2026 al 4 gennaio 2027. Due schede: punti di interesse (cosa vedere, mercatini, ristoranti, pattinaggio, Capodanno) e spostamenti con itinerari disegnati, cambi e orari. Ogni giorno mostra il meteo ora per ora, che si aggiorna da solo quando la pagina può raggiungere il servizio. Si filtra per giorno e categoria e ogni punto ha orari, prezzi e link per prenotare. Una versione da leggere riunisce tutto in una pagina con mappe come immagini, anche senza connessione.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Mappa, programma e meteo del viaggio, anche senza connessione.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#a3162e">
+<meta property="og:title" content="Bratislava e Vienna"><meta property="og:description" content="Mappa, programma e meteo del viaggio, anche senza connessione."><meta property="og:type" content="website"><meta property="og:url" content="https://freddieita91.github.io/viaggio-bratislava-e-vienna/"><meta property="og:image" content="https://freddieita91.github.io/viaggio-bratislava-e-vienna/icone/anteprima.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<script>/* solo sul sito: nel file scaricato questi percorsi non esistono */
+if(self===top&&/^https?:$/.test(location.protocol))for(const[r,h]of[["manifest","manifest.webmanifest"],["icon","icone/192.png"],["apple-touch-icon","icone/180.png"]]){const l=document.createElement("link");l.rel=r;l.href=h;document.head.append(l)}</script>
 <style>/*FONT*/
 /*MLCSS*/
 /*CSS*/</style>
@@ -19,6 +25,7 @@ document.documentElement.classList.add("js");addEventListener("load",()=>setTime
 <div id="body" role="tabpanel"></div></section>
 </div>
 <article id="read">/*LEGGI*/</article>
+<div id="avviso" role="status" hidden><p id="avviso-t"></p><button id="avviso-b" hidden></button><button id="avviso-x" aria-label="Chiudi"><svg class="icn" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <div id="help" role="dialog" aria-label="Il link non si apre?" hidden><b>Il link non si è aperto?</b><button id="help-x" aria-label="Chiudi"><svg class="icn" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><p id="help-m" aria-live="polite"></p><input id="help-u" readonly aria-label="Testo da copiare"><div><button id="help-q">Copia nome</button><button id="help-l">Copia link</button></div></div>
 <script type="text/plain" id="mapdata">/*MAP*/</script>
 <script type="application/json" id="wx0">/*METEO*/</script>
