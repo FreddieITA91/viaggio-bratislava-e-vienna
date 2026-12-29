@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Bratislava e Vienna</title>
+<meta name="claude:search" content="Mappa interattiva di viaggio per Bratislava e Vienna dal 29 dicembre 2026 al 4 gennaio 2027. Due schede: punti di interesse (cosa vedere, mercatini, ristoranti, pattinaggio, Capodanno) e spostamenti con itinerari disegnati, cambi e orari. Ogni giorno mostra il meteo ora per ora, che si aggiorna da solo quando la pagina può raggiungere il servizio. Si filtra per giorno e categoria e ogni punto ha orari, prezzi e link per prenotare. Una versione da leggere riunisce tutto in una pagina con mappe come immagini, anche senza connessione.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>/*FONT*/
+/*MLCSS*/
+/*CSS*/</style>
+<script>/* senza JavaScript, o se la mappa non parte, resta visibile la versione da leggere */
+document.documentElement.classList.add("js");addEventListener("load",()=>setTimeout(()=>{if(!document.documentElement.dataset.app)document.documentElement.classList.remove("js")},1500));</script></head><body>
+<div id="app">
+<main id="map"><div id="mapc"></div><p id="load">Carico la mappa…</p>
+<div class="ctl city" id="city"><button data-city="BA" aria-pressed="true">Bratislava<span data-w="city:BA"></span></button><button data-city="W" aria-pressed="false">Vienna<span data-w="city:W"></span></button></div>
+<div class="ctl zoom"><button data-z="+" aria-label="Ingrandisci"><svg class="icn" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button data-z="-" aria-label="Riduci"><svg class="icn" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div></main>
+<section id="panel" aria-label="Programma e spostamenti"><button id="grip" aria-label="Alza o abbassa il pannello"></button>
+<div class="head"><button id="read-on">Leggi tutto</button><h1>Bratislava e Vienna</h1><p>29 dicembre – 4 gennaio, in due</p>
+<div class="tabs" role="tablist"><button role="tab" id="t-poi" data-tab="poi" aria-selected="true" aria-controls="body">Punti di interesse</button><button role="tab" id="t-trip" data-tab="trip" aria-selected="false" aria-controls="body">Spostamenti</button></div></div>
+<div class="chips" id="days"></div>
+<div id="body" role="tabpanel"></div></section>
+</div>
+<article id="read">/*LEGGI*/</article>
+<div id="help" role="dialog" aria-label="Il link non si apre?" hidden><b>Il link non si è aperto?</b><button id="help-x" aria-label="Chiudi"><svg class="icn" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><p id="help-m" aria-live="polite"></p><input id="help-u" readonly aria-label="Testo da copiare"><div><button id="help-q">Copia nome</button><button id="help-l">Copia link</button></div></div>
+<script type="text/plain" id="mapdata">/*MAP*/</script>
+<script type="application/json" id="wx0">/*METEO*/</script>
+<script>/*ML*/</script>
+<script>/*DATA*/
+/*WX*/
+/*APP*/</script>
+</body></html>

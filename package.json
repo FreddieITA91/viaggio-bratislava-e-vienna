@@ -1,0 +1,16 @@
+{
+  "name": "viaggio-bratislava-e-vienna",
+  "private": true,
+  "description": "Mappa di viaggio in un solo file HTML, leggibile senza connessione",
+  "scripts": {
+    "build": "python3 strumenti/pack.py",
+    "meteo": "node strumenti/snap.js",
+    "foto": "node strumenti/foto.js && python3 strumenti/foto.py",
+    "test": "sh prove/tutte.sh"
+  },
+  "dependencies": {
+    "@fontsource-variable/hanken-grotesk": "6.0.1",
+    "fflate": "0.8.2",
+    "leaflet": "1.9.4"
+  }
+}

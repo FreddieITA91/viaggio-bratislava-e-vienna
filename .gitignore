@@ -1,0 +1,8 @@
+node_modules/
+__pycache__/
+out/
+*.parquet
+.env*
+*.pem
+*.key
+.DS_Store

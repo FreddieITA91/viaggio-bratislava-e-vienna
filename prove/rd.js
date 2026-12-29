@@ -1,0 +1,7 @@
+/* versione da leggere: senza JS, con JS, scura, stretta */
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const F='file://'+require('./pagina');
+const J=[['nojs',{javaScriptEnabled:false}],['js',{}],['dark',{colorScheme:'dark'}],['small',{viewport:{width:320,height:640}}]];
+await Promise.all(J.map(async([n,o])=>{const p=await (await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,offline:true,...o})).newPage();p.on('pageerror',e=>console.log(n,'ERR',e.message));await p.goto(F);if(n!='nojs'){await p.click('#read-on')}await p.waitForTimeout(500);
+await p.screenshot({path:'rd_'+n+'.png'});if(n=='nojs'){await p.screenshot({path:'rd_full.png',fullPage:true})}
+if(n!='nojs'){console.log(n,'oriz',await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),'img',await p.evaluate(async()=>{const I=[...document.querySelectorAll('#read img')];I.forEach(i=>i.loading='eager');await Promise.all(I.map(i=>i.decode()));return I.length+'/'+I.filter(i=>i.naturalWidth==1200).length}),'ancore rotte',await p.$$eval('#read a[href^="#"]',e=>e.filter(a=>!document.getElementById(a.hash.slice(1))).map(a=>a.hash).join()));
+await p.click('#read nav a[href="#g-2"]');await p.waitForTimeout(300);await p.screenshot({path:'rd_'+n+'2.png'});await p.evaluate(()=>scrollTo(0,0));await p.click('#read-off');await p.waitForTimeout(500);console.log(n,'mappa di nuovo visibile',await p.isVisible('#mapc'))}}));await b.close()})()
