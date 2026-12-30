@@ -8,15 +8,17 @@ Bratislava e Vienna, 29 dicembre 2026 – 4 gennaio 2027: tutto il viaggio in un
 - **Come app:** su Android «Installa»; su iPhone, da Safari, Condividi e poi «Aggiungi alla schermata Home».
 - **Come file:** [`index.html`](index.html) contiene tutto e si può anche scaricare e aprire da solo.
 
-Il meteo si aggiorna quando c'è connessione. Le caselle «Da prenotare» restano sul dispositivo di chi le spunta.
+Il meteo si aggiorna quando c'è connessione. Le caselle «Da prenotare» e le tappe segnate come fatte restano sul dispositivo di chi le spunta.
 
 Il sito usa GitHub Pages: **Settings → Pages → Deploy from a branch → `main`, `/ (root)` → Save**.
 
-Le schede sono tre: **Programma** giorno per giorno, **Punti di interesse** (110 posti, tutti insieme o filtrati per categoria) e **Spostamenti**. Ogni posto mostra il percorso da casa (Bratislava) o dall'hotel (Vienna), con linee, cambi e minuti. Il tema segue il telefono e si cambia con il pulsante sole/luna.
+Le schede sono quattro: **Programma** giorno per giorno, **Punti di interesse** (98 posti, tutti insieme o filtrati: da vedere, mostre, colazione, pranzo, cena, da bere, mercatini, pattinaggio, eventi), **Nei dintorni** e **Mezzi**. Ogni posto mostra il percorso da casa (Bratislava) o dall'hotel (Vienna), con linee, cambi e minuti. Il tema segue il telefono e si cambia con il pulsante sole/luna.
+
+**Nei dintorni** ordina i posti dal più vicino, con quelli aperti in quel momento per primi. La posizione si legge solo dopo averla attivata: una volta all'apertura, una quando si torna sulla pagina dopo più di 10 minuti e quando si tocca «Aggiorna». Non viene seguita, salvata o inviata. Serve il sito in un browser: nell'anteprima di WhatsApp può non funzionare.
 
 ## Cartelle
 
-- `src/`: i sorgenti. Programma, posti, orari, prezzi e tratte sono in `data.js`; il meteo in `meteo.js`; il salvataggio e la condivisione in `sito.js` e `sw.js`; la previsione iniziale in `meteo0.json`.
+- `src/`: i sorgenti. Programma, posti, orari, prezzi e tratte sono in `data.js`; gli orari del giorno in `ore.js`; il meteo in `meteo.js`; il salvataggio e la condivisione in `sito.js` e `sw.js`; la previsione iniziale in `meteo0.json`.
 - `dati/`: mappa e percorsi già pronti.
 - `index.html`, `sw.js`: la pagina e il suo salvataggio sul dispositivo, generati da `npm run build`. Non vanno modificati a mano.
 - `manifest.webmanifest`, `icone/`: installazione come app e anteprima del link.
@@ -37,7 +39,7 @@ npm install
 npm run build
 ```
 
-- Un posto nuovo va aggiunto in `src/data.js` sia a `POI` sia, se è da vedere o da mangiare, a un gruppo di `SUB`. Poi va ricalcolato il percorso con `mappa/vie.py` (`BA`, `W`, `unisci`), che scrive `dati/vie.json` e `dati/vie_geo.json`; senza, la scheda funziona ma non mostra come arrivare.
+- Un posto nuovo va aggiunto in `src/data.js` a `POI`; se è da vedere anche a un gruppo di `SUB`, se è da mangiare con le etichette dei pasti in `m` (`col`, `pra`, `cen`, `ber`). `node prove/ore.js tabella` mostra come vengono letti gli orari. Poi va ricalcolato il percorso con `mappa/vie.py` (`BA`, `W`, `unisci`), che scrive `dati/vie.json` e `dati/vie_geo.json`; senza, la scheda funziona ma non mostra come arrivare.
 - `npm run meteo` scarica una nuova previsione iniziale; poi rifare `npm run build`.
 - `npm run foto` rifà le immagini delle mappe quando cambiano tappe o percorsi; poi rifare `npm run build`. Serve anche Pillow.
 - `npm run icone` rifà icone e anteprima del link.

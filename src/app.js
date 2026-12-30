@@ -19,14 +19,24 @@ star:'<path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.500 3.500M15.500 15.500 19 1
 note:'<path d="M9 18V5l11-2v13"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/>',
 sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300 7 7M17 17l1.700 1.700M18.700 5.300 17 7M7 17l-1.700 1.700"/>',moon:'<path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/>',walk:'<circle cx="13" cy="4" r="1.700"/><path d="M9 21l2.500-6L9.500 12.500 11 8l3.500 1.500L16 12l3 1M11 8 7.500 9.500 6.500 13M12 14.500l3 2.500 1 4"/>',
 pin:'<path d="M12 21.5s7-6.300 7-11.800a7 7 0 0 0-14 0c0 5.500 7 11.800 7 11.800z"/><circle cx="12" cy="9.700" r="2.500"/>',
+frame:'<rect x="3.500" y="4" width="17" height="16" rx="1.500"/><path d="M7 16.500l3.500-4.500 2.500 3 1.500-2 2.500 3.500z"/><circle cx="15.500" cy="8.500" r="1.300"/>',
+cloche:'<path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 11V8.500"/><circle cx="12" cy="7" r="1.500"/>',glass:'<path d="M7 3h10l-.7 6a4.300 4.300 0 0 1-8.600 0zM12 13.500V21M8.500 21h7"/>',ok:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',
 back:'<path d="M15 5l-7 7 7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>'};
 const $=s=>document.querySelector(s),svg=k=>`<svg class="icn" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 const by=Object.fromEntries(POI.map(p=>[p.id,p])),tb=Object.fromEntries(TRIP.filter(t=>t.id).map(t=>[t.id,t]));
-const S={tab:"poi",day:"all",cat:"all",city:"BA",sel:null,trip:"arr"};
+const S={tab:"poi",day:"all",cat:"all",city:"BA",sel:null,trip:"arr",nc:"all",hid:false};
 let cerca="",via=null,zona=false,passi=null;/* testo cercato; modo scelto (a piedi o mezzi); mappa sul posto invece che sul percorso; passaggi aperti */
 const body=$("#body"),panel=$("#panel"),mob=matchMedia("(max-width:820px)"),calm=matchMedia("(prefers-reduced-motion:reduce)");
 let map=null,ready=false,R={},VG={p:{},l:{}};
 const mem={get(){try{return JSON.parse(localStorage.getItem("viaggio-todo")||"{}")}catch{return{}}},set(v){try{localStorage.setItem("viaggio-todo",JSON.stringify(v))}catch{}}};
+/* ---------- fatto o visto: chiave = posto, oppure posto@giorno-ora se nel programma torna più volte ---------- */
+const FT=(()=>{let f={};try{f=JSON.parse(localStorage.getItem("viaggio-fatti")||"{}")||{}}catch{}
+ const occ={};for(const d of GG)for(const s of DAY[d].s)occ[s[3]]=(occ[s[3]]||0)+1;
+ const di=k=>k.slice(0,k.lastIndexOf("@")),parti=id=>Object.keys(f).filter(k=>k.lastIndexOf("@")>0&&di(k)==id),passo=k=>k.lastIndexOf("@")>0;
+ const ok=k=>passo(k)?!!f[k]||(occ[di(k)]==1&&!!f[di(k)]):!!f[k]||parti(k).length>0;
+ return{ok,key:(d,h,k)=>k+"@"+d+"-"+h,n:()=>POI.filter(p=>p.c!="base"&&ok(p.id)).length,
+ cambia(k){const id=passo(k)?di(k):k;if(ok(k)){delete f[k];if(!passo(k))parti(k).forEach(x=>delete f[x]);else if(occ[id]==1)delete f[id]}else f[k]=Date.now();try{localStorage.setItem("viaggio-fatti",JSON.stringify(f))}catch{}}}})();
+const ck=(k,n,i,c)=>{const on=FT.ok(k);return `<button class="ck" role="checkbox" aria-checked="${on}" data-f="${k}" aria-label="Fatto: ${n}" title="${on?"Fatto":"Segna come fatto"}"><span class="ic" style="--c:${c}">${svg(on?"ok":i)}</span></button>`};
 
 /* ---------- pannello ---------- */
 const dl=(d)=>`${DAY[d].w} ${d} ${DAY[d].m}`;
@@ -35,9 +45,11 @@ const btag=p=>`<span class="tag ${p.b[0]}">${{si:"Da prenotare",cons:"Consigliat
 const tele=u=>u.slice(4).replace(/^\+421(\d{3})(\d{3})(\d+)$/,"+421 $1 $2 $3").replace(/^\+421 2(\d\d) (\d{3}) (\d+)$/,(m,a,b,c)=>"+421 2 "+(a+b+c).replace(/^(\d{4})(\d{4})$/,"$1 $2")).replace(/^\+431(\d{3})(\d\d)(\d\d)$/,"+43 1 $1 $2 $3");
 const mlink=p=>p.x?"":`<a class="gm" href="${gmap(p)}" data-q="${gq(p)}" ${tgt} aria-label="${p.n} su Google Maps" title="Google Maps">${svg("pin")}</a>`;
 const quanto=p=>{const k=viaBase(p);return k?`<span class="qt" title="${daDove(p)}">${svg(k=="w"?"walk":p.ci=="W"?"metro":"bus")}${viaMin(p,k)} min</span>`:""};
-const row=p=>`<li><button class="row" data-p="${p.id}"><span class="ic" style="--c:${col(p)}">${svg(p.i)}</span><span><b>${p.n}</b><small>${quanto(p)}${p.e?p.e.split(";")[0]:p.b[1]}</small>${p.b[0]=="si"||p.b[0]=="cons"?btag(p):""}</span></button>${mlink(p)}</li>`;
+const etich=p=>pasti(p).filter(k=>S.tab!="list"||S.cat!=k).map(k=>`<span class="et">${S.tab=="list"&&PASTI.includes(S.cat)&&!S.sel?"Anche "+CAT[k].n.toLowerCase():CAT[k].n}</span>`).join("");
+/* riga di elenco; q = distanza al posto del tempo da casa, s = stato di adesso */
+const row=(p,q,s)=>`<li class="lr${FT.ok(p.id)?" fatto":""}">${p.c=="base"?`<span class="ck"><span class="ic" style="--c:${col(p)}">${svg(p.i)}</span></span>`:ck(p.id,p.n,p.i,col(p))}<button class="row" data-p="${p.id}"><span><b>${p.n}</b><small>${typeof q=="string"?q:quanto(p)}${p.e?p.e.split(";")[0]:p.b[1]}</small>${p.mo?`<small class="mo">In mostra: ${p.mo.split(",")[0]}</small>`:""}${s&&s[1]?`<small class="st ${s[0]}">${s[1]}</small>`:""}${etich(p)}${p.b[0]=="si"||p.b[0]=="cons"?btag(p):""}</span></button>${mlink(p)}</li>`;
 /* nome locale da cercare su Google Maps: quelli italiani spesso non danno risultati */
-const GQ={slavin:"Vojenský cintorín Slavín, Bratislava",kapit:"Kapitulská, Bratislava",naci:"Schöne Náci, Bratislava",starymost:"Starý most, Bratislava",grass:"Prezidentská záhrada, Bratislava",radio:"Slovenský rozhlas, Mýtna 1, Bratislava",mirbach:"Mirbachov palác, Bratislava",palffy:"Pálffyho palác, Panská 19, Bratislava",multium:"Galéria Multium, Bratislava",snmpm:"SNM Prírodovedné múzeum, Bratislava",albertina:"Albertina, Albertinaplatz 1, 1010 Wien",sisi:"Sisi Museum, Wien",schatz:"Kaiserliche Schatzkammer, Wien",onb:"Prunksaal der Österreichischen Nationalbibliothek, Wien",nhm:"Naturhistorisches Museum, Wien",leopold:"Leopold Museum, Wien",mozart:"Mozarthaus Vienna, Wien",hdm:"Haus der Musik, Wien",kgruft:"Kapuzinergruft, Wien",karlsk:"Karlskirche, Wien",hundert:"Hundertwasserhaus, Wien",coco:"Coco Bar, Klobučnícka 4, Bratislava",vino:"Slovak National Collection of Wines, Radničná 1, Bratislava",pastel:"Pasteleria, Panská 13, Bratislava",leber:"Leberfinger, Bratislava",roland:"Roland restaurant, Hlavné námestie 5, Bratislava",palats:"Heindl's Schmarren & Palatschinkenkuchl, Grashofgasse 4, Wien",meierei:"Meierei, Hauptallee 3, Wien",bitz:"Bitzinger Würstelstand Albertina, Wien",lamee:"Lamée Rooftop, Wien",urban:"Urban House, Laurinská 14, Bratislava",karl:"U Karlsplatz, Wien",sbu:"U Schönbrunn, Wien",lock:"Wien Hauptbahnhof, Wien",belv:"Oberes Belvedere, Wien",nasch:"Naschmarkt, Wien",home:"Suché mýto, Bratislava",hotel:"Courtyard by Marriott Vienna Prater/Messe, Trabrennstraße 4, Wien",bts:"Letisko M. R. Štefánika, Bratislava",trn:"Trnavské mýto, Bratislava",kap:"Kapucínska, Bratislava",mostsnp:"48.14035,17.10425",hbf:"Südtiroler Platz 3, 1040 Wien",u1hbf:"U Südtiroler Platz-Hauptbahnhof, Wien",pstern:"Praterstern, Wien",krieau:"U Krieau, Wien",michael:"Michalská brána, Bratislava",radnica:"Stará radnica, Bratislava",primate:"Primaciálny palác, Bratislava",cumil:"Čumil, Bratislava",castle:"Bratislavský hrad, Bratislava",martin:"Katedrála svätého Martina, Bratislava",blue:"Modrý kostolík, Bezručova 2, Bratislava",ufo:"UFO watch.taste.groove., Bratislava",sng:"Slovenská národná galéria, Bratislava",nedbalka:"Galéria Nedbalka, Bratislava",devin:"Hrad Devín, Bratislava",janko:"Sad Janka Kráľa, Bratislava",mk_hl:"Hlavné námestie, Bratislava",mk_hv:"Hviezdoslavovo námestie, Bratislava",prater:"Riesenradplatz, 1020 Wien",mk_sch:"Schloss Schönbrunn, Wien",mk_bel:"Schloss Belvedere, Wien",stephan:"Stephansdom, Wien",graben:"Graben, 1010 Wien",riesenrad:"Wiener Riesenrad, Wien",khm:"Kunsthistorisches Museum, Wien",schon:"Schloss Schönbrunn, Wien",eistraum:"Rathausplatz, 1010 Wien",tipos:"Zimný štadión Ondreja Nepelu, Bratislava",xtram:"48.14506,17.11190",pivovar:"Meštiansky pivovar Drevená, Bratislava",snd:"Slovenské národné divadlo, Pribinova 17, Bratislava",nye:"Stephansplatz, 1010 Wien",nye2:"Rathausplatz, 1010 Wien",nye3:"Riesenradplatz, 1020 Wien",concert:"Stephansplatz, 1010 Wien"};
+const GQ={slavin:"Vojenský cintorín Slavín, Bratislava",kapit:"Kapitulská, Bratislava",mirbach:"Mirbachov palác, Bratislava",palffy:"Pálffyho palác, Panská 19, Bratislava",albertina:"Albertina, Albertinaplatz 1, 1010 Wien",sisi:"Sisi Museum, Wien",schatz:"Kaiserliche Schatzkammer, Wien",onb:"Prunksaal der Österreichischen Nationalbibliothek, Wien",leopold:"Leopold Museum, Wien",hdm:"Haus der Musik, Wien",karlsk:"Karlskirche, Wien",hundert:"Hundertwasserhaus, Wien",vino:"Slovak National Collection of Wines, Radničná 1, Bratislava",leber:"Leberfinger, Bratislava",roland:"Roland restaurant, Hlavné námestie 5, Bratislava",palats:"Heindl's Schmarren & Palatschinkenkuchl, Grashofgasse 4, Wien",bitz:"Bitzinger Würstelstand Albertina, Wien",lamee:"Lamée Rooftop, Wien",karl:"U Karlsplatz, Wien",sbu:"U Schönbrunn, Wien",lock:"Wien Hauptbahnhof, Wien",belv:"Oberes Belvedere, Wien",nasch:"Naschmarkt, Wien",home:"Suché mýto, Bratislava",hotel:"Courtyard by Marriott Vienna Prater/Messe, Trabrennstraße 4, Wien",bts:"Letisko M. R. Štefánika, Bratislava",trn:"Trnavské mýto, Bratislava",kap:"Kapucínska, Bratislava",mostsnp:"48.14035,17.10425",hbf:"Südtiroler Platz 3, 1040 Wien",u1hbf:"U Südtiroler Platz-Hauptbahnhof, Wien",pstern:"Praterstern, Wien",krieau:"U Krieau, Wien",michael:"Michalská brána, Bratislava",radnica:"Stará radnica, Bratislava",primate:"Primaciálny palác, Bratislava",cumil:"Čumil, Bratislava",castle:"Bratislavský hrad, Bratislava",martin:"Katedrála svätého Martina, Bratislava",blue:"Modrý kostolík, Bezručova 2, Bratislava",ufo:"UFO watch.taste.groove., Bratislava",sng:"Slovenská národná galéria, Bratislava",nedbalka:"Galéria Nedbalka, Bratislava",devin:"Hrad Devín, Bratislava",janko:"Sad Janka Kráľa, Bratislava",mk_hl:"Hlavné námestie, Bratislava",mk_hv:"Hviezdoslavovo námestie, Bratislava",prater:"Riesenradplatz, 1020 Wien",mk_sch:"Schloss Schönbrunn, Wien",mk_bel:"Schloss Belvedere, Wien",stephan:"Stephansdom, Wien",graben:"Graben, 1010 Wien",riesenrad:"Wiener Riesenrad, Wien",khm:"Kunsthistorisches Museum, Wien",schon:"Schloss Schönbrunn, Wien",eistraum:"Rathausplatz, 1010 Wien",tipos:"Zimný štadión Ondreja Nepelu, Bratislava",xtram:"48.14506,17.11190",pivovar:"Meštiansky pivovar Drevená, Bratislava",nye:"Stephansplatz, 1010 Wien",nye2:"Rathausplatz, 1010 Wien",nye3:"Riesenradplatz, 1020 Wien",concert:"Stephansplatz, 1010 Wien",banksy:"Podhradie Vydrica, Žižkova, Bratislava",sudek:"Stredoeurópsky dom fotografie, Prepoštská 4, Bratislava",bernini:"Theatermuseum, Lobkowitzplatz 2, 1010 Wien",efeso:"Weltmuseum Wien, Heldenplatz, 1010 Wien",mak:"MAK, Stubenring 5, 1010 Wien",addio:"Hviezdoslavovo námestie, Bratislava",trio:"Františkánske námestie, Bratislava",genesis:"Sankt-Elisabeth-Platz 9, 1040 Wien",fleder:"Wiener Staatsoper, Opernring 2, 1010 Wien"};
 const gq=p=>GQ[p.id]||p.n+", "+(/Bratislava|Wien/.test(p.a)?p.a:p.a+", "+(p.ci=="BA"?"Bratislava":"Wien"));
 const gmap=p=>`https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(gq(p))}`;
 const gtrip=t=>{const a=by[t.pt[0][0]],z=by[t.pt[t.pt.length-1][0]],c=p=>encodeURIComponent(p.p[1]+","+p.p[0]),w=t.seg.every(s=>s[1]=="walk"),v=t.seg.some(s=>s[1]=="car");return `https://www.google.com/maps/dir/?api=1&amp;origin=${c(a)}&amp;destination=${c(z)}&amp;travelmode=${w?"walking":v?"driving":"transit"}`};
@@ -45,32 +57,38 @@ const gtrip=t=>{const a=by[t.pt[0][0]],z=by[t.pt[t.pt.length-1][0]],c=p=>encodeU
 const tgt=self===top&&matchMedia("(hover:hover) and (pointer:fine)").matches?'target="_blank" rel="noopener"':"";
 const gdir=p=>`https://www.google.com/maps/dir/?api=1&amp;destination=${p.p[1]}%2C${p.p[0]}`;
 const piano=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-const trova=p=>!cerca||piano(p.n+" "+p.a+" "+p.t+" "+CAT[p.c].n).includes(piano(cerca));
-const shown=()=>POI.filter(p=>S.tab=="list"?(S.cat=="all"||p.c==S.cat)&&trova(p):S.day=="all"||p.d.includes(S.day));
+const trova=p=>!cerca||piano([p.n,p.a,p.t,p.mo,CAT[p.c].n,...pasti(p).map(k=>CAT[k].n)].join(" ")).includes(piano(cerca));
+const tieni=p=>!S.hid||!FT.ok(p.id);
+const shown=()=>S.tab=="near"?vicini().si.map(x=>x[0]):POI.filter(p=>S.tab=="list"?inCat(p,S.cat)&&trova(p)&&tieni(p):S.day=="all"||p.d.includes(S.day));
 function chips(){
  $("#days").innerHTML=`<button class="day" data-d="all" aria-pressed="${S.day=="all"}"><b>Tutto</b></button>`+GG.map(d=>`<button class="day" data-d="${d}" aria-pressed="${S.day==d}">${DAY[d].w}<b>${d}</b>${WX.slot("chip:"+d,"span","wk")}</button>`).join("");
 }
-const CI={base:"bed",see:"castle",mkt:"mug",eat:"fork",ice:"skate",eve:"star"};
+const CI={base:"bed",see:"castle",exp:"frame",col:"cup",pra:"fork",cen:"cloche",ber:"glass",mkt:"mug",ice:"skate",eve:"star"};
 function catBar(){
- const n=k=>`<em>${k?POI.filter(p=>p.c==k).length:POI.length}</em>`;
- $("#catb").innerHTML=`<button class="cat" data-c="all" aria-pressed="${S.cat=="all"}">Tutti ${n()}</button>`+ORD.map(k=>`<button class="cat" data-c="${k}" style="--c:${CAT[k].c}" aria-pressed="${S.cat==k}"><i>${svg(CI[k])}</i>${CAT[k].n} ${n(k)}</button>`).join("");
+ const v=S.tab=="near",on=v?S.nc:S.cat,L=v?POI.filter(p=>p.ci==S.city&&p.c!="base"&&!p.x):POI,F=FIL.filter(k=>!v||(k!="base"&&L.some(p=>inCat(p,k)))),f=FT.n();
+ const n=k=>v?"":` <em>${L.filter(p=>inCat(p,k)).length}</em>`;
+ $("#cats .find").hidden=v;
+ $("#catb").innerHTML=`<button class="cat" data-c="all" aria-pressed="${on=="all"}">Tutti${n("all")}</button>`+(f||S.hid?`<button class="cat hid" data-hid aria-pressed="${S.hid}">Nascondi fatti <em>${f}</em></button>`:"")+F.map(k=>`<button class="cat" data-c="${k}" style="--c:${CAT[k].c}" aria-pressed="${on==k}"><i>${svg(CI[k])}</i>${CAT[k].n}${n(k)}</button>`).join("");
 }
+const minuti=p=>{const k=viaBase(p);return k?viaMin(p,k):p.id=="home"||p.id=="hotel"?0:999};
 function listView(){
- const c=[["BA","Bratislava"],["W","Vienna"]].map(([k,n])=>{const g=gruppi(k,S.cat).map(([t,l])=>[t,l.filter(trova)]).filter(x=>x[1].length),q=g.reduce((s,x)=>s+x[1].length,0);return q?`<h2 id="l-${k}">${n} <em>${q}</em></h2><p class="lead">I tempi sono ${k=="BA"?"da casa, a Suché mýto":"dall'hotel"}.</p>`+g.map(([t,l])=>(g.length>1||SUB[S.cat]?`<h3>${t}</h3>`:"")+`<ul>${l.map(row).join("")}</ul>`).join(""):""}).join("");
- return (c||`<p class="lead" role="status">Nessun posto con «${cerca.replace(/[&<]/g,"")}»${S.cat=="all"?"":" in "+CAT[S.cat].n}.</p>`)+SRC;
+ const c=[["BA","Bratislava"],["W","Vienna"]].map(([k,n])=>{const g=gruppi(k,S.cat).map(([t,l])=>[t,(S.cat=="all"||SUB[S.cat]?l:[...l].sort((a,b)=>minuti(a)-minuti(b))).filter(p=>trova(p)&&tieni(p))]).filter(x=>x[1].length),q=g.reduce((s,x)=>s+x[1].length,0);return q?`<h2 id="l-${k}">${n} <em>${q}</em></h2><p class="lead">I tempi sono ${k=="BA"?"da casa, a Suché mýto":"dall'hotel"}. Toccate il cerchio colorato per segnare un posto come fatto.</p>`+g.map(([t,l])=>(g.length>1||SUB[S.cat]?`<h3>${t}</h3>`:"")+`<ul>${l.map(p=>row(p)).join("")}</ul>`).join(""):""}).join("");
+ return (c||`<p class="lead" role="status">${cerca?`Nessun posto con «${cerca.replace(/[&<]/g,"")}»${S.cat=="all"?"":" in "+CAT[S.cat].n}`:"Qui avete già fatto tutto: togliete «Nascondi fatti» per rivedere i posti"}.</p>`)+SRC;
 }
-const SRC=`<p class="src">Orari festivi controllati il 27 e il 29 dicembre 2026 su fonti ufficiali: <a href="https://www.visitbratislava.com/highlights/christmas-and-new-year-in-bratislava-whats-open-and-what-to-do/">Visit Bratislava</a>, <a href="https://imhd.sk/ba">imhd.sk</a>, <a href="https://international.slovaklines.sk/">Slovak Lines</a>, <a href="https://www.christkindlmarkt.at/">Christkindlmarkt Wien</a>, <a href="https://www.wintermarkt.at/en/">Wintermarkt</a>. Musei di Vienna: <a href="https://www.wien.info/resource/blob/379886/a24fc9e158542e287159d42d98ea90a8/museen-oeffnungszeiten-zu-den-feiertagen-en-1--data.pdf">orari di Capodanno dell'ente turistico</a>. Per i ristoranti di Vienna: <a href="https://bestinvienna.at/en/christmas-dinner-vienna/">bestinvienna.at</a>. I simboli €, €€ e €€€ sono una stima mia. Dove manca una conferma, la scheda lo dice. I posti liberi nei locali non si possono vedere da qui: vanno prenotati.</p>`;
+const SRC=`<p class="src">Orari festivi controllati tra il 27 e il 30 dicembre 2026 su fonti ufficiali: <a href="https://www.visitbratislava.com/highlights/christmas-and-new-year-in-bratislava-whats-open-and-what-to-do/">Visit Bratislava</a>, <a href="https://imhd.sk/ba">imhd.sk</a>, <a href="https://international.slovaklines.sk/">Slovak Lines</a>, <a href="https://www.christkindlmarkt.at/">Christkindlmarkt Wien</a>, <a href="https://www.wintermarkt.at/en/">Wintermarkt</a>. Musei di Vienna: <a href="https://www.wien.info/resource/blob/379886/a24fc9e158542e287159d42d98ea90a8/museen-oeffnungszeiten-zu-den-feiertagen-en-1--data.pdf">orari di Capodanno dell'ente turistico</a>. Mostre: <a href="https://www.visitbratislava.com/events/">Visit Bratislava</a> e <a href="https://www.wien.info/en/art-culture/museums-exhibitions/art-on-display-in-vienna-339648">wien.info</a>. Per i ristoranti di Vienna: <a href="https://bestinvienna.at/en/christmas-dinner-vienna/">bestinvienna.at</a>. I simboli €, €€ e €€€ sono una stima mia. Dove manca una conferma, la scheda lo dice. I posti liberi nei locali non si possono vedere da qui: vanno prenotati.</p>`;
 function dayView(){
  const D=DAY[S.day],used=new Set(D.s.map(s=>s[3]));
- const rest=ORD.filter(k=>k!="base").map(k=>[k,shown().filter(p=>p.c==k&&!used.has(p.id)&&p.ci==D.ci)]).filter(g=>g[1].length);
- return `<h2>${D.t}</h2><p class="lead">${D.x}</p>${WX.slot("card:"+S.day)}<ol class="tl">`+D.s.map(([h,t,n,k])=>{
+ const nf=D.s.filter(s=>FT.ok(FT.key(S.day,s[0],s[3]))).length;
+ const rest=FIL.filter(k=>k!="base").map(k=>[k,shown().filter(p=>inCat(p,k)&&!used.has(p.id)&&p.ci==D.ci)]).filter(g=>g[1].length);
+ return `<h2>${D.t}</h2><p class="lead">${D.x}</p>${WX.slot("card:"+S.day)}<p class="pg"><progress max="${D.s.length}" value="${nf}"></progress><span>${nf?`${nf} di ${D.s.length} fatte`:"Toccate il cerchio di una tappa quando l'avete fatta"}</span></p><ol class="tl">`+D.s.map(([h,t,n,k])=>{
   const trip=k[0]=="@",p=trip?null:by[k],c=trip?"#444c5c":col(p);
-  return `<li><button class="row" ${trip?`data-t="${k.slice(1)}"`:`data-p="${k}"`}><time>${h}${p&&p.id!="bts"?WX.slot(`step:${p.ci},${S.day},${parseInt(h)}`,"span","wk"):""}</time><span class="ic" style="--c:${c}">${svg(trip?"bus":p.i)}</span><span><b>${t}</b>${n?`<small>${n}</small>`:""}${p&&p.b[0]=="si"?`<span class="tag si">Da prenotare</span>`:""}</span></button>${p?mlink(p):""}</li>`}).join("")+`</ol>`+
-  (rest.length?`<h2>Alternative per oggi</h2>`+rest.map(([k,l])=>`<details class="alt" data-k="${k}"><summary><span class="ic" style="--c:${CAT[k].c}">${svg(CI[k])}</span>${CAT[k].n} <em>${l.length}</em></summary><ul>${l.map(row).join("")}</ul></details>`).join(""):"");
+  const f=FT.key(S.day,h,k);
+  return `<li class="lr${FT.ok(f)?" fatto":""}"><time>${h}${p&&p.id!="bts"?WX.slot(`step:${p.ci},${S.day},${parseInt(h)}`,"span","wk"):""}</time>${ck(f,t,trip?"bus":p.i,c)}<button class="row" ${trip?`data-t="${k.slice(1)}"`:`data-p="${k}"`}><span><b>${t}</b>${n?`<small>${n}</small>`:""}${p&&p.b[0]=="si"?`<span class="tag si">Da prenotare</span>`:""}</span></button>${p?mlink(p):""}</li>`}).join("")+`</ol>`+
+  (rest.length?`<h2>Alternative per oggi</h2>`+rest.map(([k,l])=>`<details class="alt" data-k="${k}"><summary><span class="ic" style="--c:${CAT[k].c}">${svg(CI[k])}</span>${CAT[k].n} <em>${l.length}</em></summary><ul>${l.map(p=>row(p)).join("")}</ul></details>`).join(""):"");
 }
 function allView(){
- const m=mem.get();
- return `<h2>Meteo del viaggio</h2>${WX.slot("week")}<h2>Portatela con voi</h2><div data-s></div><details class="todo" open><summary>Da prenotare, in ordine di urgenza</summary><ul>${TODO.map(([k,t])=>`<li><input type="checkbox" id="td-${k}" ${m[k]?"checked":""} aria-label="Fatto: ${t}"><button data-p="${k}">${t}</button></li>`).join("")}</ul></details><div class="acts"><button class="go" data-tab="list">Tutti i punti di interesse</button><button class="go alt3" data-read>Leggi tutto in una pagina</button><button class="go alt3" data-tema="1"></button></div>`;
+ const m=mem.get(),f=POI.filter(p=>p.c!="base"&&FT.ok(p.id));
+ return `<h2>Meteo del viaggio</h2>${WX.slot("week")}<h2>Portatela con voi</h2><div data-s></div><details class="todo" open><summary>Da prenotare, in ordine di urgenza</summary><ul>${TODO.map(([k,t])=>`<li><input type="checkbox" id="td-${k}" ${m[k]?"checked":""} aria-label="Fatto: ${t}"><button data-p="${k}">${t}</button></li>`).join("")}</ul></details>${f.length?`<details class="todo fatti"><summary>Già fatto o visto: ${f.length}</summary><ul>${f.map(p=>row(p)).join("")}</ul></details>`:""}<div class="acts"><button class="go" data-tab="list">Tutti i punti di interesse</button><button class="go" data-tab="near">Nei dintorni</button><button class="go alt3" data-read>Leggi tutto in una pagina</button><button class="go alt3" data-tema="1"></button></div>`;
 }
 /* riquadro del percorso da casa o dall'hotel */
 function viaView(p){
@@ -83,12 +101,50 @@ function viaView(p){
  ${nota?`<p class="vn">${nota}</p>`:""}<div class="acts"><button data-zona>${zona?"Vedi il percorso":"Vedi la zona"}</button><a href="https://www.google.com/maps/dir/?api=1&amp;origin=${o[1]}%2C${o[0]}&amp;destination=${p.p[1]}%2C${p.p[0]}&amp;travelmode=${k=="w"?"walking":"transit"}" data-q="${gq(p)}" ${tgt}>Apri in Google Maps</a>${tr?`<button data-t="${tr[0]}">${tr[1]}</button>`:""}</div></section>`;
 }
 function poiView(p){
- return `<button class="back" data-back>${svg("back")}${S.tab=="list"?S.cat=="all"?"Tutti i punti":CAT[S.cat].n:S.day=="all"?"Panoramica del viaggio":"Programma di "+dl(S.day)}</button>
+ return `<button class="back" data-back>${svg("back")}${S.tab=="near"?"Nei dintorni":S.tab=="list"?S.cat=="all"?"Tutti i punti":CAT[S.cat].n:S.day=="all"?"Panoramica del viaggio":"Programma di "+dl(S.day)}</button>
  <div class="dt"><span class="ic" style="--c:${col(p)}">${svg(p.i)}</span><div><h2>${p.n}</h2><small>${p.a}</small></div></div>
- ${viaView(p)}<p>${p.t}</p>${p.k?`<p class="tip">${p.k}</p>`:""}${p.w?`<p class="wn">${p.w}</p>`:""}
+ ${p.c=="base"?"":`<div class="fr"><button class="fb" role="checkbox" aria-checked="${FT.ok(p.id)}" data-f="${p.id}">${svg(FT.ok(p.id)?"ok":"plus")}${FT.ok(p.id)?"Fatto":"Segna come fatto"}</button>${etich(p)}${adesso(p)}</div>`}${daVoi(p)}${viaView(p)}${p.mo?`<p class="tip"><b>In mostra.</b> ${p.mo}.</p>`:""}<p>${p.t}</p>${p.k?`<p class="tip">${p.k}</p>`:""}${p.w?`<p class="wn">${p.w}</p>`:""}
  <dl>${p.h.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}${p.e?`<dt>Prezzo</dt><dd>${p.e}</dd>`:""}${p.b[1]!="Metro"&&p.b[1]!="Fermata"?`<dt>Prenotazione</dt><dd>${p.b[1]}</dd>`:""}</dl>
  <div class="acts">${p.l.map(([n,u],i)=>`<a href="${u}" ${u[0]=="h"?tgt:""} ${i==0&&p.b[0]!="ok"?'class="pri"':""}>${u[0]=="t"?"Tel. "+tele(u):n}</a>`).join("")}${p.x?"":`<a href="${gmap(p)}" data-q="${gq(p)}" ${tgt}>Google Maps</a><a href="${gdir(p)}" data-q="${gq(p)}" ${tgt}>Percorso da dove siete</a>`}</div>`;
 }
+/* ---------- nei dintorni: una sola lettura della posizione, mai un tracciamento ---------- */
+const GP={p:null,acc:0,t:0,busy:false,err:""};
+const gpsPref={get on(){try{return localStorage.getItem("viaggio-gps")=="1"}catch{return false}},set on(v){try{v?localStorage.setItem("viaggio-gps","1"):localStorage.removeItem("viaggio-gps")}catch{}}};
+const metriTra=(a,b)=>Math.hypot((a[0]-b[0])*74230,(a[1]-b[1])*111200),centro={BA:[17.1077,48.1440],W:[16.3738,48.2083]};
+/* città in cui siete, o null se siete a più di 25 km da entrambe */
+const cittaDi=p=>["BA","W"].find(c=>metriTra(p,centro[c])<25000)||null;
+const qui=()=>GP.p&&cittaDi(GP.p)==S.city?GP.p:null;
+const cammino=m=>{const t=Math.max(1,Math.ceil(m*1.3/76));return t<=45?`circa ${t} min a piedi`:""};
+const adessoOra=()=>{const t=new Date();return[oggi,t.getHours()*60+t.getMinutes()]};
+const stato=p=>{if(!oggi)return["",""];const[d,m]=adessoOra(),x=ORE.ora(p,d,m);return x};
+const adesso=p=>{const s=stato(p);return s[1]?`<span class="st ${s[0]}">${s[1]}</span>`:""};
+const daVoi=p=>{if(!GP.p||p.x||cittaDi(GP.p)!=p.ci)return"";const m=metriTra(GP.p,p.p),c=cammino(m);return `<p class="dv">${svg("pin")}<span><b>A ${metri(m)} da voi</b> in linea d'aria${c?", "+c:""}</span></p>`};
+/* posti della città per distanza: si = visitabili, no = oggi chiusi, finiti o in un altro giorno */
+function vicini(){
+ const o=qui()||by[S.city=="W"?"hotel":"home"].p,l=POI.filter(p=>p.ci==S.city&&p.c!="base"&&!p.x&&inCat(p,S.nc)&&tieni(p)).map(p=>[p,metriTra(o,p.p),stato(p)]).sort((a,b)=>a[1]-b[1]);
+ return{si:l.filter(x=>x[2][0]!="no"),no:l.filter(x=>x[2][0]=="no")}}
+let tutti=false;
+function nearView(){
+ const g=qui(),{si,no}=vicini(),r=([p,m,s])=>row(p,`<span class="qt" title="In linea d'aria">${svg("walk")}${metri(m)}</span>`,s),N=12,altra=GP.p&&!g&&cittaDi(GP.p);
+ const ora=()=>{const t=new Date(GP.t);return t.getHours()+":"+String(t.getMinutes()).padStart(2,"0")},base=S.city=="W"?"dall'hotel":"da casa";
+ const box=GP.busy?`<p role="status"><b>Cerco la posizione…</b> Se il telefono lo chiede, consentite l'accesso.</p>`
+  :GP.p?`<p><b>${g?`Posizione delle ${ora()}`:altra?`Siete a ${altra=="W"?"Vienna":"Bratislava"}`:"Siete lontani da Bratislava e Vienna"}</b>${g?GP.acc>80?`, precisa a circa ${metri(GP.acc)}`:"":`: qui le distanze sono ${base}`}.</p><div><button data-gps="1">Aggiorna</button>${altra?`<button data-city="${altra}">Dove siete</button>`:""}<button data-gps="0">Disattiva</button></div>`
+  :`<p>${GP.err?`<b>${GP.err}</b>`:"<b>Vedete cosa c'è intorno a voi.</b> La posizione si legge una volta quando aprite la pagina, resta sul telefono e non viene seguita."} Intanto le distanze sono ${base}.</p><div><button class="pri" data-gps="1">${GP.err?"Riprova":"Usa la mia posizione"}</button></div>`;
+ return `<h2 class="solo">Nei dintorni</h2><div class="gps${g&&!GP.busy?" on":""}">${box}</div>${si.length?`<ul>${si.slice(0,tutti?999:N).map(r).join("")}</ul>`:`<p class="lead">${oggi?"Per oggi non c'è altro aperto in questa categoria.":"Nessun posto in questa categoria."}</p>`}${!tutti&&si.length>N?`<button class="go alt3 piu" data-piu>Mostra altri ${si.length-N}</button>`:""}${no.length?`<details class="alt" data-k="no"><summary>Chiusi o non oggi <em>${no.length}</em></summary><ul>${no.map(r).join("")}</ul></details>`:""}<p class="src">Le distanze sono in linea d'aria: a piedi la strada è più lunga di circa un terzo. L'apertura segue gli orari delle schede e l'ora del telefono.</p>`;
+}
+function gps(chiesto){
+ if(GP.busy)return;const fine=e=>{GP.busy=false;GP.err=e||"";if(!e&&chiesto)gpsPref.on=true;
+  if(!e&&S.tab=="near"&&!S.sel&&(chiesto||!GP.gia)){const c=cittaDi(GP.p);if(c)S.city=c}if(!e)GP.gia=true;
+  gpsIcona();if(S.tab=="near"||S.sel){rifai();if(S.tab=="near"&&!S.sel)fit()}else paint()};
+ if(!navigator.geolocation)return fine("Questo visualizzatore non dà la posizione: aprite il sito in Chrome o Safari.");
+ GP.busy=true;gpsIcona();if(S.tab=="near"&&!S.sel)rifai();
+ navigator.geolocation.getCurrentPosition(o=>{GP.p=[o.coords.longitude,o.coords.latitude];GP.acc=o.coords.accuracy||0;GP.t=Date.now();fine()},
+  e=>{if(e.code==1)gpsPref.on=false;fine(e.code==1?"Posizione non consentita. Attivatela per questo sito nelle impostazioni del browser; da WhatsApp, aprite prima il sito in Chrome o Safari.":"Non trovo la posizione. Controllate che sia attiva sul telefono e riprovate, meglio all'aperto.")},
+  {enableHighAccuracy:true,timeout:15000,maximumAge:30000});
+}
+const gpsIcona=()=>{const b=$("#gps"),t=GP.busy?"Cerco la posizione":"Nei dintorni: usa la mia posizione";b.setAttribute("aria-label",t);b.title=t;b.classList.toggle("on",!!GP.p);b.classList.toggle("busy",GP.busy)};
+/* ridisegna senza perdere scorrimento e riquadri aperti */
+function rifai(){const y=body.scrollTop,k=[...body.querySelectorAll("details[open]")].map(e=>e.dataset.k||e.className);render(true);for(const e of body.querySelectorAll("details"))if(!e.matches(".vd"))e.open=k.includes(e.dataset.k||e.className);body.scrollTop=y}
 const CMP=`<table class="cmp"><thead><tr><th></th><th>61 + tram 9</th><th>Bolt o Uber</th></tr></thead><tbody><tr><th>In due</th><td>3,20 €, più i bagagli</td><td>12–15 €</td></tr><tr><th>Tempo</th><td>40–45 min</td><td>15–20 min</td></tr><tr><th>Cambi</th><td>1</td><td>nessuno</td></tr></tbody></table><p>Con bagaglio leggero prendete il 61. Con le valigie, o se il volo è in ritardo, Bolt costa circa 5 € in più a testa e vi lascia al portone.</p>`;
 function tripView(){
  return `<h2>Come vi spostate</h2><p class="lead">Toccate una tratta per vederla sulla mappa con cambi e orari.</p>`+TRIP.map(t=>{
@@ -99,11 +155,11 @@ function tripView(){
  <p class="src">Orari da <a href="https://imhd.sk/ba/linka/61">imhd.sk</a> e <a href="https://international.slovaklines.sk/">Slovak Lines</a>, validi per le vostre date. I tempi in metro e i prezzi di Bolt e Uber sono stime.</p>`;
 }
 function render(keep){
- for(const k of["poi","list","trip"])$("#t-"+k).setAttribute("aria-selected",S.tab==k);
- $("#cats").hidden=S.tab!="list"||!!S.sel;
+ for(const k of["poi","list","near","trip"])$("#t-"+k).setAttribute("aria-selected",S.tab==k);
+ $("#cats").hidden=!["list","near"].includes(S.tab)||!!S.sel;
  $("#days").hidden=S.tab!="poi"||!!S.sel;
- if(S.tab=="poi")chips();if(S.tab=="list")catBar();
- body.innerHTML=S.tab=="trip"?tripView():S.sel?poiView(by[S.sel]):S.tab=="list"?listView():S.day=="all"?allView():dayView();
+ if(S.tab=="poi")chips();if(S.tab=="list"||S.tab=="near")catBar();
+ body.innerHTML=S.tab=="trip"?tripView():S.sel?poiView(by[S.sel]):S.tab=="list"?listView():S.tab=="near"?nearView():S.day=="all"?allView():dayView();
  if(!keep)body.scrollTop=0;if(WX.sito)WX.sito();temaIcona();
  document.querySelectorAll("#city button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.city==S.city));
  paint();
@@ -122,17 +178,23 @@ const pad=()=>mob.matches?{top:112,left:S.tab=="trip"?56:34,right:S.tab=="trip"?
 document.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
  if(d.p)pick(d.p);
+ else if(d.f){FT.cambia(d.f);const near=[...body.querySelectorAll("[data-f]")].indexOf(b),cl=b.className;rifai();const n=[...body.querySelectorAll(`[data-f="${d.f}"]`)].find(e=>e.className==cl)||body.querySelectorAll("[data-f]")[near];if(n)n.focus({preventScroll:true})}
+ else if("hid" in d){S.hid=!S.hid;const x=$("#cats").scrollLeft;rifai();$("#cats").scrollLeft=x;const e=$("[data-hid]");if(e)e.focus({preventScroll:true});fit()}
+ else if("piu" in d){tutti=true;rifai()}
+ else if(d.gps=="0"){gpsPref.on=false;GP.p=null;gpsIcona();rifai();fit()}
+ else if(d.gps){if(d.gps=="tab"&&(S.tab!="near"||S.sel)){S.tab="near";S.sel=was=null;tutti=false;$("#cats").scrollLeft=0;if(GP.p&&cittaDi(GP.p))S.city=cittaDi(GP.p);if(mob.matches&&hs=="hi")sheet("mid");render();fit();if(GP.p&&Date.now()-GP.t<6e4)return}gps(true)}
  else if("read" in d)leggi();
  else if("tema" in d)tema(dark()?"light":"dark");
  else if(d.via){via=d.via;zona=false;render(true);fit();$(`[data-via="${via}"]`).focus({preventScroll:true})}
- else if("zona" in d){zona=!zona;render(true);const p=by[S.sel];zona?go(p.p,Math.max(map?map.getZoom():16,S.sel=="devin"?14.5:16)):fit();$("[data-zona]").focus({preventScroll:true})}
+ else if("zona" in d){zona=!zona;render(true);const p=by[S.sel];zona&&S.tab!="near"?go(p.p,Math.max(map?map.getZoom():16,S.sel=="devin"?14.5:16)):fit();$("[data-zona]").focus({preventScroll:true})}
  else if(d.t){S.tab="trip";S.sel=null;S.trip=d.t==S.trip&&b.closest(".trip.on")?null:d.t;if(S.trip)S.city=tb[S.trip].ci=="W"?"W":"BA";render(true);if(S.trip){const el=$("#tr-"+S.trip);body.scrollTop=el.offsetTop-body.offsetTop-8;if(mob.matches&&hs=="hi")sheet("mid")}fit()}
  else if(d.d&&b.closest("#read"))$("#g-"+d.d).scrollIntoView();
  else if(d.d){S.day=d.d;S.sel=null;if(d.d!="all")S.city=DAY[d.d].ci;render();fit()}
+ else if(d.c&&S.tab=="near"){S.nc=d.c;tutti=false;const x=$("#cats").scrollLeft;render();$("#cats").scrollLeft=x;$(`#cats [data-c="${d.c}"]`).focus({preventScroll:true});fit()}
  else if(d.c){S.cat=d.c;if(!shown().some(p=>p.ci==S.city))S.city=S.city=="W"?"BA":"W";const x=$("#cats").scrollLeft;render();toCity();$("#cats").scrollLeft=x;b.isConnected||$(`#cats [data-c="${d.c}"]`).focus({preventScroll:true});fit()}
  else if("back" in d)back();
  else if(d.city){S.city=d.city;if(S.tab=="poi"&&S.day!="all"&&DAY[S.day].ci!=d.city)S.day="all";if(S.tab=="trip")S.trip=d.city=="W"?"hbf":"arr";S.sel=null;render();toCity();if(S.trip&&S.tab=="trip")body.scrollTop=$("#tr-"+S.trip).offsetTop-body.offsetTop-8;fit()}
- else if(d.tab){if(d.tab!="list")cerca=$("#cerca").value="";S.tab=d.tab;S.sel=was=null;if(d.tab=="trip"&&(!S.trip||(tb[S.trip].ci=="W")!=(S.city=="W")))S.trip=S.city=="W"?"hbf":"arr";render();toCity();fit()}
+ else if(d.tab){if(d.tab!="list")cerca=$("#cerca").value="";S.tab=d.tab;S.sel=was=null;tutti=false;$("#cats").scrollLeft=0;if(d.tab=="near"&&GP.p&&cittaDi(GP.p))S.city=cittaDi(GP.p);if(d.tab=="trip"&&(!S.trip||(tb[S.trip].ci=="W")!=(S.city=="W")))S.trip=S.city=="W"?"hbf":"arr";render();toCity();fit()}
  else if(d.z&&map)map[d.z=="+"?"zoomIn":"zoomOut"]();
 });
 document.addEventListener("change",e=>{if(e.target.id.startsWith("td-")){const m=mem.get();m[e.target.id.slice(3)]=e.target.checked;mem.set(m)}});
@@ -145,7 +207,7 @@ const toCity=()=>{const h=S.tab=="list"&&$("#l-"+S.city);if(h)body.scrollTop=h.p
 /* tornando dalla scheda si ritrova l'elenco dov'era */
 let was=null;
 function back(){S.sel=null;render();if(!was)return;for(const k of was.k){const e=$(`.alt[data-k="${k}"]`);if(e)e.open=true}body.scrollTop=was.y;was=null}
-function pick(id){const p=by[id];if(!p)return;via=null;zona=false;if(S.tab=="trip"){S.tab="list";S.cat="all";was=null}else if(!S.sel)was={y:body.scrollTop,k:[...document.querySelectorAll(".alt[open]")].map(e=>e.dataset.k)};S.sel=id;S.city=p.ci;if(mob.matches&&hs!="mid")sheet("mid");render();
+function pick(id){const p=by[id];if(!p)return;via=null;zona=S.tab=="near"&&!!GP.p&&cittaDi(GP.p)==p.ci;if(S.tab=="trip"){S.tab="list";S.cat="all";was=null}else if(!S.sel)was={y:body.scrollTop,k:[...document.querySelectorAll(".alt[open]")].map(e=>e.dataset.k)};S.sel=id;S.city=p.ci;if(mob.matches&&hs!="mid")sheet("mid");render();
  if(map&&VG.p[id])fit();else if(map&&!p.x)go(p.p,Math.max(map.getZoom(),id=="devin"?14.5:16))}
 /* ---------- mappa: Leaflet + strade disegnate su canvas, senza WebGL ne' worker ---------- */
 const mk={};let flags=[],lines=[],G=null,tiles=null,names=null;
@@ -165,7 +227,9 @@ let wait=null;
 const later=f=>{if(!map._animatingZoom)return false;if(!wait)map.once("zoomend",()=>setTimeout(()=>{const g=wait;wait=null;g()}));wait=f;return true};
 function fit(still){
  if(!map||later(fit))return;let b;
- if(S.sel&&VG.p[S.sel]&&!zona)b=bounds([...tratto(S.sel).flatMap(t=>t[0]),by[S.sel].p]);
+ if(S.sel&&zona&&S.tab=="near"&&GP.p)b=bounds([GP.p,by[S.sel].p]);
+ else if(S.tab=="near"){const o=qui();b=bounds([o||by[S.city=="W"?"hotel":"home"].p,...vicini().si.slice(0,8).map(x=>x[0].p)])}
+ else if(S.sel&&VG.p[S.sel]&&!zona)b=bounds([...tratto(S.sel).flatMap(t=>t[0]),by[S.sel].p]);
  else if(S.tab=="trip"&&S.trip)b=bounds(tb[S.trip].seg.flatMap(s=>R[s[0]].c));
  else if(S.tab=="poi"&&S.day!="all"){const D=DAY[S.day];b=bounds([...D.r.flatMap(r=>R[r].c),...D.s.filter(s=>s[3][0]!="@"&&!by[s[3]].x&&!["bts","devin",...(S.day=="2"?["hotel"]:[])].includes(s[3])).map(s=>by[s[3]].p)])}
  else if(S.tab=="list"&&(S.cat!="all"||cerca)){const l=shown().filter(p=>p.ci==S.city&&!p.x&&!FAR.includes(p.id));b=l.length?bounds(l.map(p=>p.p)):HOMEV[S.city]}
@@ -182,7 +246,7 @@ function paint(){
  if(S.sel)vis.add(S.sel);if(D)for(const k of keyset)if(by[k])vis.add(k);
  const foc=!!(S.sel&&VG.p[S.sel]&&!zona);piccoli();
  names.list=[];
- for(const p of POI){const m=mk[p.id],e=m.getElement(),on=!p.x&&(foc?p.id==S.sel||p.id==(by[S.sel].ci=="W"?"hotel":"home"):vis.has(p.id));e.style.display=on?"":"none";e.classList.toggle("sel",S.sel==p.id);e.classList.toggle("key",keyset.has(p.id)||p.id=="home"||p.id=="hotel");m.setZIndexOffset(S.sel==p.id?90000:keyset.has(p.id)?50000:p.c=="base"?30000:20000);if(on&&!(trip&&keyset.has(p.id))&&(!foc||p.id==S.sel))names.list.push(p)}
+ for(const p of POI){const m=mk[p.id],e=m.getElement();e.classList.toggle("fatto",p.c!="base"&&FT.ok(p.id));const on=!p.x&&(foc?p.id==S.sel||p.id==(by[S.sel].ci=="W"?"hotel":"home"):vis.has(p.id));e.style.display=on?"":"none";e.classList.toggle("sel",S.sel==p.id);e.classList.toggle("key",keyset.has(p.id)||p.id=="home"||p.id=="hotel");m.setZIndexOffset(S.sel==p.id?90000:keyset.has(p.id)?50000:p.c=="base"?30000:20000);if(on&&!(trip&&keyset.has(p.id))&&(!foc||p.id==S.sel))names.list.push(p)}
  lines.forEach(l=>l.remove());lines=[];flags.forEach(f=>f.remove());flags=[];
  const k=dark(),add=(id,c,w)=>{const g=(Array.isArray(id)?[id]:R[id].m||[R[id].c]).map(a=>a.map(ll)),o={interactive:false,lineCap:"round",lineJoin:"round"};
   lines.push(L.polyline(g,{...o,color:k?"#0d1116":"#fff",weight:9,opacity:.9}).addTo(map));
@@ -194,8 +258,11 @@ function paint(){
  else if(trip)for(const[id,m]of trip.seg)add(id,m=="walk"?(k?"#d5dbe5":"#444c5c"):MODE[m][1],m=="walk");
  else if(D)for(const id of D.r)add(id,k?"#ff8b98":"#a3162e",true);
  if(trip)for(const[id,t,a]of trip.pt)flags.push(L.marker(ll(by[id].p),{interactive:false,keyboard:false,zIndexOffset:80000,icon:L.divIcon({className:"fl "+(a||"t"),html:`<span class="flag">${t}</span>`,iconSize:[0,0]})}).addTo(map));
+ if(io){io.forEach(l=>l.remove());io=null}
+ if(GP.p){const l=ll(GP.p);io=[L.marker(l,{interactive:false,keyboard:false,zIndexOffset:70000,icon:L.divIcon({className:"io",html:"<i></i>",iconSize:[0,0]})}).addTo(map)];if(GP.acc>25&&GP.acc<3000)io.unshift(L.circle(l,{radius:GP.acc,interactive:false,color:"#2b7de9",weight:1,fillOpacity:.1}).addTo(map))}
  names.draw();posa();
 }
+let io=null;/* puntino «siete qui» */
 const dark=()=>{const t=document.documentElement.dataset.theme;return t?t=="dark":matchMedia("(prefers-color-scheme:dark)").matches};
 /* etichette delle fermate: sul primo lato libero da segnaposti e altre etichette */
 function posa(){
@@ -203,7 +270,7 @@ function posa(){
  const sz=map.getSize(),pt=l=>map.latLngToContainerPoint(l),used=[],m=mob.matches;
  for(const id of[S.sel,by[S.sel].ci=="W"?"hotel":"home"]){const a=pt(ll(by[id].p));used.push([a.x-21,a.y-47,a.x+21,a.y+3])}
  const P=F.map(f=>pt(f.getLatLng()));P.forEach(a=>used.push([a.x-8,a.y-8,a.x+8,a.y+8]));
- if(m)used.push([sz.x-56,0,sz.x,200]);
+ used.push([sz.x-(m?58:64),0,sz.x,m?246:210]);
  const view=[4,m?64:4,sz.x-4,m?innerHeight*(1-parseFloat(H[hs])/100)-4:sz.y-24],hit=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
  F.map((f,i)=>i).reverse().forEach(i=>{const s=F[i].getElement().firstChild,w=s.offsetWidth+4,h=s.offsetHeight+4,{x,y}=P[i];let best=null;
   [[-w/2,10],[-w/2,-10-h],[11,-h/2],[-11-w,-h/2],[6,9],[-6-w,9],[6,-9-h],[-6-w,-9-h],[24,-14-h],[-24-w,-14-h],[24,14],[-24-w,14],[-w/2,-52-h],[-w/2,34],[24,-h/2],[-24-w,-h/2],[-w/2,-72-h],[-w/2,56],[30,-46-h],[-30-w,-46-h],[30,40],[-30-w,40]].forEach(([dx,dy],k)=>{const b=[x+dx,y+dy,x+dx+w,y+dy+h],v=used.reduce((t,u,j)=>t+hit(b,u)*(j<2?4:1),0)+(w*h-hit(b,view))*3+k*.01;if(!best||v<best[0])best=[v,b,dx,dy]});
@@ -290,8 +357,8 @@ function boot(){
  $("#help-x").onclick=()=>{H.hidden=true};
  document.addEventListener("visibilitychange",()=>{if(document.hidden){clearTimeout(T);H.hidden=true}});addEventListener("pagehide",()=>{clearTimeout(T);H.hidden=true});}
 /* tornando da un link si ritrova la scheda che si stava leggendo */
-try{const o=JSON.parse(sessionStorage.getItem("viaggio-vista")||"null");if(o&&(o.day=="all"||DAY[o.day])&&(!o.sel||by[o.sel])&&(!o.trip||tb[o.trip])&&["BA","W"].includes(o.city)&&["poi","list","trip"].includes(o.tab)&&(o.cat=="all"||CAT[o.cat]))Object.assign(S,o)}catch{}
-addEventListener("pagehide",()=>{try{const{tab,day,cat,city,sel,trip}=S;sessionStorage.setItem("viaggio-vista",JSON.stringify({tab,day,cat,city,sel,trip}))}catch{}});
+try{const o=JSON.parse(sessionStorage.getItem("viaggio-vista")||"null");if(o&&(o.day=="all"||DAY[o.day])&&(!o.sel||by[o.sel])&&(!o.trip||tb[o.trip])&&["BA","W"].includes(o.city)&&["poi","list","near","trip"].includes(o.tab)&&[o.cat||"all",o.nc||"all"].every(k=>k=="all"||FIL.includes(k)))Object.assign(S,o)}catch{}
+addEventListener("pagehide",()=>{try{sessionStorage.setItem("viaggio-vista",JSON.stringify(S))}catch{}});
 /* durante il viaggio si apre sul giorno di oggi */
 const oggi=(()=>{const t=new Date(),d=String(t.getDate()),m=t.getMonth(),y=t.getFullYear();return DAY[d]&&((y==2026&&m==11&&+d>28)||(y==2027&&m==0&&+d<5))?d:null})();
 try{if(oggi&&!sessionStorage.getItem("viaggio-vista")){S.day=oggi;S.city=DAY[oggi].ci}}catch{}
@@ -311,7 +378,10 @@ async function wxLoad(){
 const wxOld=()=>{if(!document.hidden&&(!WX.data||WX.fail||Date.now()-WX.data.t>8e5))wxLoad()};
 document.addEventListener("click",e=>{if(e.target.closest("[data-wx]"))wxLoad()});
 document.addEventListener("visibilitychange",wxOld);addEventListener("online",wxOld);setInterval(wxOld,9e5);
-render();wxFill();temaIcona();root.dataset.app="ok";wxLoad();
+render();wxFill();temaIcona();gpsIcona();root.dataset.app="ok";wxLoad();
+/* posizione: solo se già attivata, una lettura all'apertura e una quando si riapre la pagina dopo più di 10 minuti */
+if(gpsPref.on)gps();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&gpsPref.on&&!GP.busy&&Date.now()-GP.t>6e5)gps()});
 /*SITO*/
 setTimeout(()=>{try{boot()}catch(e){console.error(e);const l=$("#load");l.hidden=false;l.classList.add("err");l.textContent="La mappa non si carica in questo visualizzatore. Le schede funzionano lo stesso; con «Leggi tutto» trovate anche le mappe come immagini."}},30)
 }
