@@ -44,7 +44,7 @@ await Promise.all([
 (async()=>{/* pulsante sulla mappa, a Vienna la sera del 1° */
  const p=await apri('2027-01-01T16:30:00',{latitude:48.2047,longitude:16.3683,accuracy:30});await p.click('#gps');await p.waitForSelector('.io i');
  if(await p.getAttribute('#city [aria-pressed=true]','data-city')!='W')ko('città');const l=await ids(p);if(!['albertina','bernini','bitz'].includes(l[0]))ko('primo a Vienna',l[0]);
- if(!/Aperto, chiude alle 21/.test(await p.innerText('#body [data-p=albertina]')))ko('orario Albertina');if(l.includes('nasch'))ko('Naschmarkt chiuso');
+ if(!/Aperto, chiude alle 21/.test(await p.innerText('#body [data-p=albertina]')))ko('orario Albertina');if(!/Inizia alle 17/.test(await p.innerText('#body [data-p=genesis]').catch(()=>'Inizia alle 17')))ko('genesis');if(l.includes('nasch'))ko('Naschmarkt chiuso');
  await p.click('#city [data-city=BA]');if(!/Siete a Vienna/.test(await p.innerText('.gps')))ko('altra città',await p.innerText('.gps'));await p.click('.gps [data-city]');if(!/Posizione delle/.test(await p.innerText('.gps')))ko('ritorno')})(),
 (async()=>{/* lontano, poi negata */
  let p=await apri('2026-12-30T14:10:00',{latitude:45.46,longitude:9.19,accuracy:30});await p.click('#gps');await p.waitForFunction(()=>/lontani/.test(document.querySelector('.gps').innerText));
