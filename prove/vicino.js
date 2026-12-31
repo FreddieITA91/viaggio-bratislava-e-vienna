@@ -24,7 +24,7 @@ await Promise.all([
  await p.click('[data-hid]');let l=await ids(p,'#body');if(l.length!=tot-3||['castle','kormuth','roland'].some(i=>l.includes(i)))ko('nascondi',l.length,tot);
  if(await p.evaluate(()=>document.querySelector('.pin[data-pin=castle]').style.display)!='none')ko('segnaposto nascosto visibile');
  await p.click('[data-hid]');await p.click('#body [data-f=castle]');if(await chk(p,'castle')!='false')ko('togli spunta');await p.click('[data-tab=poi]');await p.click('[data-d="30"]');if(await chk(p,k)!='false')ko('tappa ancora fatta');
- await p.click('#body [data-p=sng]');await p.click('.fb');if(await p.getAttribute('.fb','aria-checked')!='true'||!/Fatto/.test(await p.innerText('.fb')))ko('pulsante della scheda');await p.click('[data-back]');if(await chk(p,'sng@30-14:45')!='true')ko('scheda e programma discordi');
+ await p.click('#body [data-p=sng]');await p.click('.fb[data-f]');if(await p.getAttribute('.fb[data-f]','aria-checked')!='true'||!/Fatto/.test(await p.innerText('.fb[data-f]')))ko('pulsante della scheda');await p.click('[data-back]');if(await chk(p,'sng@30-14:45')!='true')ko('scheda e programma discordi');
  await p.click('.alt[data-k=cen] summary');await p.click('.alt[data-k=cen] [data-f=leber]');if(!await p.isVisible('.alt[data-k=cen] [data-f=leber]'))ko('alternative richiuse');
  await p.click('[data-d=all]');if(!/Già fatto o visto: 4/.test(await p.innerText('.fatti summary')))ko('riepilogo',await p.innerText('.fatti summary'))})(),
 (async()=>{/* posizione al castello */
