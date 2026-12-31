@@ -25,6 +25,7 @@ Le schede sono quattro: **Programma** giorno per giorno, **Punti di interesse** 
 - `foto/`: mappe dei giorni come immagini, per la versione da leggere.
 - `strumenti/`: script che costruiscono la pagina.
 - `mappa/`: script usati per ricavare `dati/`. Servono solo per rifare la mappa.
+- `src/biglietti.js`: screenshot e PDF dei biglietti, salvati solo nel browser di chi li aggiunge (IndexedDB). Il sito è pubblico: biglietti veri, nomi e codici non vanno mai messi nel repository.
 - `prove/`: controlli automatici con Playwright.
 
 ## Modificare la pagina

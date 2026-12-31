@@ -21,7 +21,7 @@ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.500v2.500M12 19v2.500M2.500 1
 pin:'<path d="M12 21.5s7-6.300 7-11.800a7 7 0 0 0-14 0c0 5.500 7 11.800 7 11.800z"/><circle cx="12" cy="9.700" r="2.500"/>',
 frame:'<rect x="3.500" y="4" width="17" height="16" rx="1.500"/><path d="M7 16.500l3.500-4.500 2.500 3 1.500-2 2.500 3.500z"/><circle cx="15.500" cy="8.500" r="1.300"/>',
 cloche:'<path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 11V8.500"/><circle cx="12" cy="7" r="1.500"/>',glass:'<path d="M7 3h10l-.7 6a4.300 4.300 0 0 1-8.600 0zM12 13.500V21M8.500 21h7"/>',ok:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',
-back:'<path d="M15 5l-7 7 7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>'};
+back:'<path d="M15 5l-7 7 7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',ticket:'<path d="M3 8a1.500 1.500 0 0 1 1.500-1.500h15A1.500 1.500 0 0 1 21 8v2a2 2 0 0 0 0 4v2a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 16v-2a2 2 0 0 0 0-4zM14.500 7v2.500M14.500 11v2M14.500 14.500V17"/>',minus:'<path d="M5 12h14"/>'};
 const $=s=>document.querySelector(s),svg=k=>`<svg class="icn" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 const by=Object.fromEntries(POI.map(p=>[p.id,p])),tb=Object.fromEntries(TRIP.filter(t=>t.id).map(t=>[t.id,t]));
 const S={tab:"poi",day:"all",cat:"all",city:"BA",sel:null,trip:"arr",nc:"all",hid:false};
@@ -38,6 +38,7 @@ const FT=(()=>{let f={};try{f=JSON.parse(localStorage.getItem("viaggio-fatti")||
  cambia(k){const id=passo(k)?di(k):k;if(ok(k)){delete f[k];if(!passo(k))parti(k).forEach(x=>delete f[x]);else if(occ[id]==1)delete f[id]}else f[k]=Date.now();try{localStorage.setItem("viaggio-fatti",JSON.stringify(f))}catch{}}}})();
 const ck=(k,n,i,c)=>{const on=FT.ok(k);return `<button class="ck" role="checkbox" aria-checked="${on}" data-f="${k}" aria-label="Fatto: ${n}" title="${on?"Fatto":"Segna come fatto"}"><span class="ic" style="--c:${c}">${svg(on?"ok":i)}</span></button>`};
 
+/*BIGL*/
 /* ---------- pannello ---------- */
 const dl=(d)=>`${DAY[d].w} ${d} ${DAY[d].m}`;
 const col=p=>CAT[p.c].c;
@@ -83,12 +84,12 @@ function dayView(){
  return `<h2>${D.t}</h2><p class="lead">${D.x}</p>${WX.slot("card:"+S.day)}<p class="pg"><progress max="${D.s.length}" value="${nf}"></progress><span>${nf?`${nf} di ${D.s.length} fatte`:"Toccate il cerchio di una tappa quando l'avete fatta"}</span></p><ol class="tl">`+D.s.map(([h,t,n,k])=>{
   const trip=k[0]=="@",p=trip?null:by[k],c=trip?"#444c5c":col(p);
   const f=FT.key(S.day,h,k);
-  return `<li class="lr${FT.ok(f)?" fatto":""}"><time>${h}${p&&p.id!="bts"?WX.slot(`step:${p.ci},${S.day},${parseInt(h)}`,"span","wk"):""}</time>${ck(f,t,trip?"bus":p.i,c)}<button class="row" ${trip?`data-t="${k.slice(1)}"`:`data-p="${k}"`}><span><b>${t}</b>${n?`<small>${n}</small>`:""}${p&&p.b[0]=="si"?`<span class="tag si">Da prenotare</span>`:""}</span></button>${p?mlink(p):""}</li>`}).join("")+`</ol>`+
+  return `<li class="lr${FT.ok(f)?" fatto":""}"><time>${h}${p&&p.id!="bts"?WX.slot(`step:${p.ci},${S.day},${parseInt(h)}`,"span","wk"):""}</time>${ck(f,t,trip?"bus":p.i,c)}<button class="row" ${trip?`data-t="${k.slice(1)}"`:`data-p="${k}"`}><span><b>${t}</b>${n?`<small>${n}</small>`:""}${p&&p.b[0]=="si"?`<span class="tag si">Da prenotare</span>`:""}</span></button>${bgTappa(k)||(p?mlink(p):"")}</li>`}).join("")+`</ol>`+
   (rest.length?`<h2>Alternative per oggi</h2>`+rest.map(([k,l])=>`<details class="alt" data-k="${k}"><summary><span class="ic" style="--c:${CAT[k].c}">${svg(CI[k])}</span>${CAT[k].n} <em>${l.length}</em></summary><ul>${l.map(p=>row(p)).join("")}</ul></details>`).join(""):"");
 }
 function allView(){
  const m=mem.get(),f=POI.filter(p=>p.c!="base"&&FT.ok(p.id));
- return `<h2>Meteo del viaggio</h2>${WX.slot("week")}<h2>Portatela con voi</h2><div data-s></div><details class="todo" open><summary>Da prenotare, in ordine di urgenza</summary><ul>${TODO.map(([k,t])=>`<li><input type="checkbox" id="td-${k}" ${m[k]?"checked":""} aria-label="Fatto: ${t}"><button data-p="${k}">${t}</button></li>`).join("")}</ul></details>${f.length?`<details class="todo fatti"><summary>Già fatto o visto: ${f.length}</summary><ul>${f.map(p=>row(p)).join("")}</ul></details>`:""}<div class="acts"><button class="go" data-tab="list">Tutti i punti di interesse</button><button class="go" data-tab="near">Nei dintorni</button><button class="go alt3" data-read>Leggi tutto in una pagina</button><button class="go alt3" data-tema="1"></button></div>`;
+ return `<h2>Meteo del viaggio</h2>${WX.slot("week")}<h2>Portatela con voi</h2><div data-s></div>${bgLista()}<details class="todo" open><summary>Da prenotare, in ordine di urgenza</summary><ul>${TODO.map(([k,t])=>`<li><input type="checkbox" id="td-${k}" ${m[k]?"checked":""} aria-label="Fatto: ${t}"><button data-p="${k}">${t}</button></li>`).join("")}</ul></details>${f.length?`<details class="todo fatti"><summary>Già fatto o visto: ${f.length}</summary><ul>${f.map(p=>row(p)).join("")}</ul></details>`:""}<div class="acts"><button class="go" data-tab="list">Tutti i punti di interesse</button><button class="go" data-tab="near">Nei dintorni</button><button class="go alt3" data-read>Leggi tutto in una pagina</button><button class="go alt3" data-tema="1"></button></div>`;
 }
 /* riquadro del percorso da casa o dall'hotel */
 function viaView(p){
@@ -103,7 +104,7 @@ function viaView(p){
 function poiView(p){
  return `<button class="back" data-back>${svg("back")}${S.tab=="near"?"Nei dintorni":S.tab=="list"?S.cat=="all"?"Tutti i punti":CAT[S.cat].n:S.day=="all"?"Panoramica del viaggio":"Programma di "+dl(S.day)}</button>
  <div class="dt"><span class="ic" style="--c:${col(p)}">${svg(p.i)}</span><div><h2>${p.n}</h2><small>${p.a}</small></div></div>
- ${p.c=="base"?"":`<div class="fr"><button class="fb" role="checkbox" aria-checked="${FT.ok(p.id)}" data-f="${p.id}">${svg(FT.ok(p.id)?"ok":"plus")}${FT.ok(p.id)?"Fatto":"Segna come fatto"}</button>${etich(p)}${adesso(p)}</div>`}${daVoi(p)}${viaView(p)}${p.mo?`<p class="tip"><b>In mostra.</b> ${p.mo}.</p>`:""}<p>${p.t}</p>${p.k?`<p class="tip">${p.k}</p>`:""}${p.w?`<p class="wn">${p.w}</p>`:""}
+ ${p.c=="base"?"":`<div class="fr"><button class="fb" role="checkbox" aria-checked="${FT.ok(p.id)}" data-f="${p.id}">${svg(FT.ok(p.id)?"ok":"plus")}${FT.ok(p.id)?"Fatto":"Segna come fatto"}</button>${etich(p)}${adesso(p)}</div>`}${bgScheda(p)}${daVoi(p)}${viaView(p)}${p.mo?`<p class="tip"><b>In mostra.</b> ${p.mo}.</p>`:""}<p>${p.t}</p>${p.k?`<p class="tip">${p.k}</p>`:""}${p.w?`<p class="wn">${p.w}</p>`:""}
  <dl>${p.h.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}${p.e?`<dt>Prezzo</dt><dd>${p.e}</dd>`:""}${p.b[1]!="Metro"&&p.b[1]!="Fermata"?`<dt>Prenotazione</dt><dd>${p.b[1]}</dd>`:""}</dl>
  <div class="acts">${p.l.map(([n,u],i)=>`<a href="${u}" ${u[0]=="h"?tgt:""} ${i==0&&p.b[0]!="ok"?'class="pri"':""}>${u[0]=="t"?"Tel. "+tele(u):n}</a>`).join("")}${p.x?"":`<a href="${gmap(p)}" data-q="${gq(p)}" ${tgt}>Google Maps</a><a href="${gdir(p)}" data-q="${gq(p)}" ${tgt}>Percorso da dove siete</a>`}</div>`;
 }
@@ -198,7 +199,7 @@ document.addEventListener("click",e=>{
  else if(d.z&&map)map[d.z=="+"?"zoomIn":"zoomOut"]();
 });
 document.addEventListener("change",e=>{if(e.target.id.startsWith("td-")){const m=mem.get();m[e.target.id.slice(3)]=e.target.checked;mem.set(m)}});
-document.addEventListener("keydown",e=>{if(e.key=="Escape"&&S.sel)back()});
+document.addEventListener("keydown",e=>{if(e.key=="Escape"&&S.sel&&!bgK)back()});
 document.addEventListener("toggle",e=>{if(e.target.matches&&e.target.matches(".vd"))passi=e.target.open},true);
 {const q=$("#cerca");let t=0;q.addEventListener("focus",()=>{if(mob.matches&&hs!="hi")sheet("hi")});q.addEventListener("keydown",e=>{if(e.key=="Enter"){q.blur();if(mob.matches)sheet("mid")}});
  q.addEventListener("input",()=>{cerca=q.value.trim();const l=shown();if(l.length&&!l.some(p=>p.ci==S.city))S.city=S.city=="W"?"BA":"W";render();clearTimeout(t);t=setTimeout(fit,250)})}
