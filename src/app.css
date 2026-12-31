@@ -234,3 +234,4 @@ button.ck::after{content:"";position:absolute;right:4px;bottom:5px;width:15px;he
 .tkh{position:sticky;top:0;background:#fff;display:flex;align-items:center;gap:10px;min-height:calc(56px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}.tkh b{flex:1;font-size:17px}.tkh button{flex:none;width:48px;height:48px;display:grid;place-items:center}.tkh svg{width:24px;height:24px}
 .tki figure{margin:0 auto 18px;max-width:560px;text-align:center}.tki img{display:block;width:100%;height:auto;margin:0 auto 10px}#tk label,#tk figure button,#tk figure a{border-color:#c9ced8;color:inherit;text-decoration:none}#tk figure button.si{background:#a3162e;border-color:#a3162e;color:#fff}.tkf{text-align:center}
 @media print{#tk{display:none!important}}
+.lk{display:inline-grid;vertical-align:-2px;margin-left:6px;color:light-dark(#1d6b3c,#7fd6a0)}.lk svg{width:16px;height:16px}.lks{flex:none;width:28px}.lks .lk{margin:0}

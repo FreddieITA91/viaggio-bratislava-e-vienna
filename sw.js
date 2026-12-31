@@ -1,5 +1,5 @@
 /* salva la pagina per l'uso senza connessione; la versione cambia a ogni costruzione */
-const V="4a79dc6cdbca",NOME="viaggio-ba-w-",C=NOME+V,ALTRI=["manifest.webmanifest","icone/180.png","icone/192.png","icone/512.png"];
+const V="c730a748d099",NOME="viaggio-ba-w-",C=NOME+V,ALTRI=["manifest.webmanifest","icone/180.png","icone/192.png","icone/512.png"];
 self.addEventListener("install",e=>e.waitUntil((async()=>{const c=await caches.open(C);
  /* ?v= evita una copia vecchia rimasta nei server di GitHub */
  const r=await fetch("./?v="+V,{cache:"reload"});if(!r.ok)throw Error(r.status);await c.put("./",r);await c.addAll(ALTRI)})()));

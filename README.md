@@ -19,6 +19,7 @@ Le schede sono quattro: **Programma** giorno per giorno, **Punti di interesse** 
 ## Cartelle
 
 - `src/`: i sorgenti. Programma, posti, orari, prezzi e tratte sono in `data.js`; gli orari del giorno in `ore.js`; il meteo in `meteo.js`; il salvataggio e la condivisione in `sito.js` e `sw.js`; la previsione iniziale in `meteo0.json`.
+- `src/blocchi.js`: il lucchetto delle cose prenotate. È già chiuso per i posti con `b:["ok","Prenotato…"]` (o «presi», «pagato») in `data.js`; gli altri si segnano dalla scheda o dall'elenco «Da prenotare» e restano sul dispositivo.
 - `dati/`: mappa e percorsi già pronti.
 - `index.html`, `sw.js`: la pagina e il suo salvataggio sul dispositivo, generati da `npm run build`. Non vanno modificati a mano.
 - `manifest.webmanifest`, `icone/`: installazione come app e anteprima del link.
