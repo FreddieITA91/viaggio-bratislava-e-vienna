@@ -14,7 +14,7 @@ await p.click('[data-bx]');if(await p.isVisible('#tk'))ko('chiusura');await p.lo
 srv.closeAllConnections&&await p.waitForTimeout(100);await p.reload();await pronto();await p.click('[data-d="2"]');
 await p.locator('.bgt').click();await p.waitForSelector('#tk img');if(await p.locator('#tk figure').count()!=2)ko('dopo la ricarica');await p.keyboard.press('Escape');if(await p.isVisible('#tk'))ko('Esc');
 await p.locator('.bgt').scrollIntoViewIfNeeded();await p.screenshot({path:`${OUT}/bg-${W}-3.png`});
-await p.click('.tl [data-p=sisi]');if(!/Biglietto salvato/.test(await p.innerText('.bg1')))ko('scheda');await p.screenshot({path:`${OUT}/bg-${W}-4.png`});
+if(await p.locator('.tl .bga [data-bk=schon]').count()!=1)ko('allega nella tappa');await p.click('.tl [data-p=sisi]');if(!/Biglietto salvato/.test(await p.innerText('.bg1')))ko('scheda');await p.screenshot({path:`${OUT}/bg-${W}-4.png`});
 if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth))ko('larghezza');
 await p.click('.bg1 [data-bv]');for(let i=0;i<2;i++){await p.locator('[data-bd]').first().click();await p.locator('[data-bd].si').click();await p.waitForTimeout(250)}
 if(await p.isVisible('#tk')||!/Aggiungi/.test(await p.innerText('.bg1')))ko('eliminazione');

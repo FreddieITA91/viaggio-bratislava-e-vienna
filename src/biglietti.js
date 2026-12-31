@@ -8,8 +8,10 @@ async function bgLeggi(){try{const l=await bgOp("readonly",o=>o.getAll());for(co
 const bgNome=k=>(BIGL.find(b=>b[0]==k)||[0,by[k].n])[1];
 const bgPiu=(k,t,c)=>BG.err?"":`<label class="${c||""}">${t}<input type="file" accept="image/*,application/pdf" multiple data-bk="${k}" aria-label="${t}: ${bgNome(k)}"></label>`;
 /* tappa del programma: k può essere un posto o la tratta in pullman */
-const bgTappa=k=>{const p=k=="@coachb"?"hbf":k;return bgHa(p)?`<button class="gm bgt" data-bv="${p}" aria-label="Mostra il biglietto: ${bgNome(p)}" title="Mostra il biglietto">${svg("ticket")}</button>`:""};
-const bgScheda=p=>!BIGL.some(b=>b[0]==p.id)&&!bgHa(p.id)?"":`<div class="bg1">${svg("ticket")}<span><b>${bgHa(p.id)?"Biglietto salvato":"Il vostro biglietto"}</b><small>${BG.err||(bgHa(p.id)?"Si apre anche senza connessione.":"Aggiungete lo screenshot o il PDF: resta solo su questo telefono.")}</small></span>${bgHa(p.id)?`<button data-bv="${p.id}">Mostra</button>`:bgPiu(p.id,"Aggiungi")}</div>`;
+const bgDi=k=>k=="@coachb"?"hbf":k=="riesenrad"?"belv":k;/* la ruota usa lo stesso Flexi Pass del Belvedere */
+const bgVuole=k=>BIGL.some(b=>b[0]==k);
+const bgTappa=k=>{const p=bgDi(k);return bgHa(p)?`<button class="gm bgt" data-bv="${p}" aria-label="Mostra il biglietto: ${bgNome(p)}" title="Mostra il biglietto">${svg("ticket")}</button>`:bgVuole(p)&&!BG.err?`<label class="gm bga" title="Allega il biglietto">${svg("clip")}<input type="file" accept="image/*,application/pdf" multiple data-bk="${p}" aria-label="Allega il biglietto: ${bgNome(p)}"></label>`:""};
+const bgScheda=q=>{const p=by[bgDi(q.id)];return !bgVuole(p.id)&&!bgHa(p.id)?"":`<div class="bg1">${svg("ticket")}<span><b>${bgHa(p.id)?"Biglietto salvato":"Il vostro biglietto"}</b><small>${BG.err||(bgHa(p.id)?"Si apre anche senza connessione.":"Aggiungete lo screenshot o il PDF: resta solo su questo telefono.")}</small></span>${bgHa(p.id)?`<button data-bv="${p.id}">Mostra</button>`:bgPiu(p.id,"Aggiungi")}</div>`};
 const bgLista=()=>`<h2>I vostri biglietti</h2><p class="lead">${BG.err||"Aggiungete screenshot o PDF. Restano solo su questo telefono e si aprono anche senza connessione: il sito è pubblico e non li riceve."}</p><ul class="bgl">${BIGL.map(([k,t])=>`<li>${svg("ticket")}<span>${t}</span>${bgHa(k)?`<button data-bv="${k}">Mostra</button>`:bgPiu(k,"Aggiungi")}</li>`).join("")}</ul>`;
 let bgK=null,bgDa=null;
 function bgApri(k,m){const v=$("#tk");if(!bgK)bgDa=document.activeElement;bgK=k;const l=BG.m[k]||[];
