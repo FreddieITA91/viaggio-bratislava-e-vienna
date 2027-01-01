@@ -1,10 +1,13 @@
 """Percorso da casa (Bratislava) o dall'hotel (Vienna) a ogni posto di src/data.js.
 Si lancia nella cartella con i file .parquet scaricati da run.sh:  python3 .../mappa/vie.py BA | W | unisci
+Per ricalcolare solo alcuni posti di Vienna e aggiornarli nei file:  python3 .../mappa/vie.py W sopherl,lock
 Scrive dati/vie.json (tempi e fermate) e dati/vie_geo.json (linee da disegnare)."""
 import sys,os,json,subprocess,math
 D=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,D);REPO=os.path.join(D,'..')
 from routes import *
 P=json.loads(subprocess.run(['node','-e','const s=require("fs").readFileSync(process.argv[1],"utf8");console.log(JSON.stringify(new Function(s+";return POI")().map(p=>({id:p.id,ci:p.ci,x:p.x||0,p:p.p}))))',REPO+'/src/data.js'],capture_output=True,text=True,check=True).stdout)
+SOLO=sys.argv[2].split(',') if len(sys.argv)>2 else None
+if SOLO: P=[p for p in P if p['id'] in SOLO]
 HOME=(17.1070,48.1468);HOTEL=(16.4132,48.21327)
 R=json.load(open(REPO+'/dati/routes.json'))
 mins=lambda L:max(1,math.ceil(L/76))           # passo tranquillo
@@ -100,7 +103,10 @@ def W():
         if V[i]['w'][1]>35: V[i].pop('w');K[i].pop('w')
         print(i,V[i].get('w'),V[i].get('t'))
     return V,K,{l:{'n':[[x[1],x[2]] for x in U[l]],'c':g} for l,g in geoU.items()}
-if sys.argv[1]!='unisci':
+if SOLO:
+    v,k,_=W();V=json.load(open(REPO+'/dati/vie.json'));g=json.load(open(REPO+'/dati/vie_geo.json'));V.update(v);g['p'].update(k)
+    json.dump(V,open(REPO+'/dati/vie.json','w'),separators=(',',':'),ensure_ascii=False);json.dump(g,open(REPO+'/dati/vie_geo.json','w'),separators=(',',':'))
+elif sys.argv[1]!='unisci':
     json.dump({'BA':BA,'W':W}[sys.argv[1]](),open('vie_'+sys.argv[1]+'.json','w'))
 else:
     V={};K={};L={}
