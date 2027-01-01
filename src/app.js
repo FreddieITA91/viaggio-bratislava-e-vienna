@@ -150,7 +150,7 @@ function rifai(){const y=body.scrollTop,k=[...body.querySelectorAll("details[ope
 const CMP=`<table class="cmp"><thead><tr><th></th><th>61 + tram 9</th><th>Bolt o Uber</th></tr></thead><tbody><tr><th>In due</th><td>3,20 €, più i bagagli</td><td>12–15 €</td></tr><tr><th>Tempo</th><td>40–45 min</td><td>15–20 min</td></tr><tr><th>Cambi</th><td>1</td><td>nessuno</td></tr></tbody></table><p>Con bagaglio leggero prendete il 61. Con le valigie, o se il volo è in ritardo, Bolt costa circa 5 € in più a testa e vi lascia al portone.</p>`;
 /* biglietto della metro: carrello accanto alla tappa, riquadro nella tratta */
 const tkIc=k=>{const x=k[0]=="@"&&TKM[k.slice(1)];return x?`<a class="gm tkc${x[0]?"":" ha"}" href="${x[3]}" ${tgt} aria-label="${x[2]}: metro di Vienna" title="${x[1]}">${svg("cart")}</a>`:""};
-const tkBox=id=>{const x=TKM[id];return x?`<div class="bg1 tkm">${svg("cart")}<span><b>${x[0]?"Biglietto da comprare":"Biglietto già coperto"}</b><small>${x[1]}</small></span><a href="${x[3]}" ${tgt}>${x[2]}</a></div>`:""};
+const tkBox=id=>{const x=TKM[id];return x?`<div class="bg1 tkm">${svg("cart")}<span><b>${["Biglietto già coperto","Biglietto da comprare","Biglietto da controllare"][x[0]]}</b><small>${x[1]}</small></span><a href="${x[3]}" ${tgt}>${x[2]}</a></div>`:""};
 function tripView(){
  return `<h2>Come vi spostate</h2><p class="lead">Toccate una tratta per vederla sulla mappa con cambi e orari.</p>`+TRIP.map(t=>{
   if(t.g)return `<h3>${t.g}</h3>`;

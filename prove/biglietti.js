@@ -5,7 +5,7 @@ const b=await chromium.launch(),c=await b.newContext({viewport:{width:W,height:8
 const t=await c.newPage();await t.setContent('<body style="margin:0;background:#111;color:#fff;font:40px sans-serif"><div style="background:#fff;color:#000;padding:80px;margin:40px">BIGLIETTO DI PROVA</div></body>');const img=await t.screenshot();await t.close();
 const p=await c.newPage();p.on('pageerror',e=>ko('pagina',e.message));p.on('request',r=>{if(r.method()!='GET')ko('richiesta in uscita',r.method(),r.url())});
 const pronto=()=>p.waitForFunction(()=>document.documentElement.dataset.map=='ok');await p.goto(U);await pronto();
-await p.click('[data-d=all]');if(await p.locator('.bgl li').count()!=5)ko('elenco biglietti');
+await p.click('[data-d=all]');if(await p.locator('.bgl li').count()!=6)ko('elenco biglietti');
 await p.setInputFiles('.bgl [data-bk=sisi]',{name:'a.png',mimeType:'image/png',buffer:img});await p.waitForSelector('#tk img');
 if(!(await p.$eval('#tk img',async i=>{await i.decode();return i.naturalWidth>100&&i.getBoundingClientRect().right<=innerWidth})))ko('immagine');
 await p.screenshot({path:`${OUT}/bg-${W}-1.png`});await p.setInputFiles('#tk [data-bk]',{name:'a.txt',mimeType:'text/plain',buffer:Buffer.from('x')});await p.waitForTimeout(200);if(!/solo immagini o PDF/.test(await p.innerText('#tk')))ko('tipo sbagliato');
